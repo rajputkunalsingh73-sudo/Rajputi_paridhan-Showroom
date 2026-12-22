@@ -386,3 +386,24 @@ fieldset.opt { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
 @media (max-width: 700px) {
   .js [data-reveal] { opacity: 1; transform: none; transition: none; }
 }
+
+/* ===================== Upright phones: sharp showroom on top, text below ===================== */
+@media (max-width: 700px) and (orientation: portrait) {
+  /* a shorter picture area means the frames are enlarged far less, so they look sharper */
+  .stage.is-live .stage__film, .stage.is-live .stage__poster { height: 60%; }
+  .stage.is-live.is-free .stage__film { height: 100%; }
+  .stage.is-live .stage__veil { background: linear-gradient(180deg, transparent 0 46%, rgb(58 6 15 / 85%) 56%, rgb(58 6 15) 60%); }
+  .stage.is-live.is-free .stage__veil { background: none; }
+}
+@media (max-width: 700px) and (max-height: 700px) { .stage .intro__lead { display: none; } }
+
+/* Phones: show the bride photo in a neat arch instead of stretching it across the whole screen */
+@media (max-width: 700px) {
+  .hero#welcome { min-height: 0; display: block; }
+  .hero#welcome .hero__grid { padding-block: 32px 40px; gap: 28px; }
+  .hero#welcome .hero__art { position: relative; inset: auto; z-index: 0; order: -1; justify-self: center; width: min(58%, 220px); }
+  .hero#welcome .hero__art::after { display: none; }
+  .hero#welcome .hero__copy { padding-top: 0; text-align: center; }
+  .hero#welcome .hero__crest { display: none; }
+  .hero#welcome .wordmark, .hero#welcome .hero__actions, .hero#welcome .hero__facts { justify-content: center; }
+}

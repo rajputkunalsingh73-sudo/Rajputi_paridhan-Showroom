@@ -79,9 +79,16 @@ function boot(stage) {
   const paint = (bmp, alpha) => {
     const w = bmp.width, h = bmp.height, s = Math.max(film.width / w, film.height / h);
     ctx.globalAlpha = alpha;
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(bmp, (film.width - w * s) / 2, (film.height - h * s) / 2, w * s, h * s);
   };
   const draw = (p) => {
+    if (opening) return false;                       // the opening zoom owns the canvas
+    if (portrait) {                                  // phones: one sharp frame, never two mixed (that looked blurred)
+      const F = nearest(Math.round(p * (count - 1)));
+      if (F) paint(F, 1);
+      return !!F;
+    }
     const { a, b, t } = blendFrames(p, count);
     const A = nearest(a);
     if (!A) return false;
@@ -90,7 +97,35 @@ function boot(stage) {
     ctx.globalAlpha = 1;
     return true;
   };
-  const firstPaint = () => { resize(); if (draw(cur)) { ready = true; drawn = cur; stage.classList.add('is-ready'); } };
+  const firstPaint = () => { resize(); if (draw(cur)) { ready = true; drawn = cur; stage.classList.add('is-ready'); playOpening(); } };
+
+  // ---- phone opening: close up -> zoom out to the whole showroom -> zoom back in ----
+  let opening = false;
+  const playOpening = async () => {
+    if (!canBitmap || !window.matchMedia('(max-width: 700px) and (orientation: portrait)').matches || window.scrollY > 10) return;
+    let wide;
+    try {
+      const r = await fetch(dir.replace('/m/', '/d/') + '001.webp', { credentials: 'same-origin' });
+      if (!r.ok) return;
+      wide = await createImageBitmap(await r.blob());
+    } catch (_) { return; }
+    if (window.scrollY > 10) return;
+    opening = true;
+    const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    const start = performance.now();
+    const step = (now) => {
+      const ms = now - start;
+      if (ms >= 3200 || window.scrollY > 10 || free || motionSuppressed) { opening = false; drawn = -1; wide.close(); kick(); return; }
+      // k: 1 = filling the picture area, 0 = whole width of the showroom visible
+      const k = ms < 1200 ? 1 - ease(ms / 1200) : ms < 1900 ? 0 : ease((ms - 1900) / 1300);
+      const fit = film.width / wide.width, fill = film.height / wide.height;
+      const z = fit + (fill - fit) * k;
+      ctx.globalAlpha = 1; ctx.fillStyle = '#28050c'; ctx.fillRect(0, 0, film.width, film.height);
+      ctx.drawImage(wide, (film.width - wide.width * z) / 2, (film.height - wide.height * z) / 2, wide.width * z, wide.height * z);
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
 
   // ---- interface that follows progress (only touches the DOM when something changes) ----
   const updateUI = (p) => {
