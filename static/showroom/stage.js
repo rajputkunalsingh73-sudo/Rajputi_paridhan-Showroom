@@ -29,7 +29,8 @@ function boot(stage) {
   }
 
   const portrait = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
-  const firstUrl = portrait ? stage.dataset.m : stage.dataset.d;
+  const wideOnPhone = window.matchMedia('(max-width: 700px)').matches;
+  const firstUrl = portrait && !wideOnPhone ? stage.dataset.m : stage.dataset.d;
   const dir = firstUrl.slice(0, firstUrl.lastIndexOf('/') + 1);
   const count = Number(stage.dataset.count) || 180;
   const chapters = caps.map((c) => ({ from: Number(c.dataset.from), to: Number(c.dataset.to) }));
@@ -49,7 +50,7 @@ function boot(stage) {
     total = Math.max(1, stage.offsetHeight - pin.offsetHeight);
   };
   const resize = () => {
-    const d = Math.min(window.devicePixelRatio || 1, 2);
+    const d = Math.min(window.devicePixelRatio || 1, 3);
     const w = Math.max(1, Math.round(film.clientWidth * d)), h = Math.max(1, Math.round(film.clientHeight * d));
     if (film.width !== w || film.height !== h) { film.width = w; film.height = h; drawn = -1; }
     measure(); kick();
@@ -82,19 +83,17 @@ function boot(stage) {
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(bmp, (film.width - w * s) / 2, (film.height - h * s) / 2, w * s, h * s);
   };
-  // upright phones: the picture starts in the top part and grows to the whole screen as you scroll
+  // upright phones: show the whole width of the showroom (every shelf), never cropped
   const phone = window.matchMedia('(max-width: 700px) and (orientation: portrait)');
-  const grow = (p) => {
-    const h = phone.matches ? `${Math.round(60 + 40 * clamp((p - 0.005) / 0.06, 0, 1))}%` : '';
-    if (film.style.height === h) return;
-    film.style.height = h;
-    stage.classList.toggle('is-full', parseInt(h, 10) > 80);
-    const d = Math.min(window.devicePixelRatio || 1, 2);
-    film.height = Math.max(1, Math.round(film.clientHeight * d));
+  const paintWide = (bmp, zoom = 1) => {
+    const s = (film.width / bmp.width) * zoom, w = bmp.width * s, h = bmp.height * s;
+    ctx.globalAlpha = 1; ctx.fillStyle = '#28050c'; ctx.fillRect(0, 0, film.width, film.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, (film.width - w) / 2, film.height * 0.36 - h / 2, w, h);
   };
   const draw = (p) => {
     if (opening) return false;                       // the opening zoom owns the canvas
-    grow(p);
+    if (phone.matches) { const F = nearest(Math.round(p * (count - 1))); if (F) paintWide(F); return !!F; }
     if (portrait) {                                  // phones: one sharp frame, never two mixed (that looked blurred)
       const F = nearest(Math.round(p * (count - 1)));
       if (F) paint(F, 1);
@@ -110,29 +109,21 @@ function boot(stage) {
   };
   const firstPaint = () => { resize(); if (draw(cur)) { ready = true; drawn = cur; stage.classList.add('is-ready'); playOpening(); } };
 
-  // ---- phone opening: close up -> zoom out to the whole showroom -> zoom back in ----
+  // ---- phone opening: close up -> zoom out to all shelves -> gentle zoom in -> settle on the full view ----
   let opening = false;
-  const playOpening = async () => {
-    if (!canBitmap || !window.matchMedia('(max-width: 700px) and (orientation: portrait)').matches || window.scrollY > 10) return;
-    let wide;
-    try {
-      const r = await fetch(dir.replace('/m/', '/d/') + '001.webp', { credentials: 'same-origin' });
-      if (!r.ok) return;
-      wide = await createImageBitmap(await r.blob());
-    } catch (_) { return; }
-    if (window.scrollY > 10) return;
+  const playOpening = () => {
+    const first = nearest(0);
+    if (!first || !phone.matches || window.scrollY > 10) return;
     opening = true;
     const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    const keys = [[0, 2.2], [1300, 1], [1900, 1], [2700, 1.25], [3400, 1]];   // [milliseconds, zoom]
     const start = performance.now();
     const step = (now) => {
-      const ms = now - start;
-      if (ms >= 3200 || window.scrollY > 10 || free || motionSuppressed) { opening = false; drawn = -1; wide.close(); kick(); return; }
-      // k: 1 = filling the picture area, 0 = whole width of the showroom visible
-      const k = ms < 1200 ? 1 - ease(ms / 1200) : ms < 1900 ? 0 : ease((ms - 1900) / 1300);
-      const fit = film.width / wide.width, fill = film.height / wide.height;
-      const z = fit + (fill - fit) * k;
-      ctx.globalAlpha = 1; ctx.fillStyle = '#28050c'; ctx.fillRect(0, 0, film.width, film.height);
-      ctx.drawImage(wide, (film.width - wide.width * z) / 2, (film.height - wide.height * z) / 2, wide.width * z, wide.height * z);
+      const ms = Math.max(0, now - start), i = keys.findIndex((k) => k[0] > ms);
+      const frame = nearest(0);
+      if (i < 0 || !frame || window.scrollY > 10 || free || motionSuppressed) { opening = false; drawn = -1; kick(); return; }
+      const [t0, z0] = keys[i - 1], [t1, z1] = keys[i];
+      paintWide(frame, z0 + (z1 - z0) * ease((ms - t0) / (t1 - t0)));
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);

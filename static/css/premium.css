@@ -428,3 +428,13 @@ fieldset.opt { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
   #brand .pieces { display: grid; grid-template-columns: repeat(2, 132px); gap: 18px; margin-top: 0; }
   #brand .piece { width: 132px; }
 }
+
+/* ===================== Phones: the whole showroom, every shelf, uncropped ===================== */
+@media (max-width: 700px) and (orientation: portrait) {
+  .stage.is-live .stage__film { height: 100%; }
+  .stage.is-live .stage__poster { height: auto; top: calc(36% - 28.125vw); object-fit: contain; }
+  .stage.is-live .stage__veil, .stage.is-live.is-full .stage__veil { background: none; }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .stage.is-live .stage__dots { flex-direction: row; top: calc(var(--nav-h) + 8px); }
+}
