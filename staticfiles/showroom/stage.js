@@ -50,7 +50,7 @@ function boot(stage) {
     total = Math.max(1, stage.offsetHeight - pin.offsetHeight);
   };
   const resize = () => {
-    const d = Math.min(window.devicePixelRatio || 1, 3);
+    const d = Math.min(window.devicePixelRatio || 1, 2);   // frames are 720 px tall, so more only slows phones down
     const w = Math.max(1, Math.round(film.clientWidth * d)), h = Math.max(1, Math.round(film.clientHeight * d));
     if (film.width !== w || film.height !== h) { film.width = w; film.height = h; drawn = -1; }
     measure(); kick();
@@ -85,15 +85,33 @@ function boot(stage) {
   };
   // upright phones: show the whole width of the showroom (every shelf), never cropped
   const phone = window.matchMedia('(max-width: 700px) and (orientation: portrait)');
-  const paintWide = (bmp, zoom = 1) => {
-    const s = (film.width / bmp.width) * zoom, w = bmp.width * s, h = bmp.height * s;
-    ctx.globalAlpha = 1; ctx.fillStyle = '#28050c'; ctx.fillRect(0, 0, film.width, film.height);
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(bmp, (film.width - w) / 2, film.height * 0.36 - h / 2, w, h);
+  // k: 0 = whole width with every shelf, 1 = covering the whole screen
+  const paintWide = (bmp, zoom = 1, k = 0, alpha = 1) => {
+    const fit = film.width / bmp.width, cover = Math.max(fit, film.height / bmp.height);
+    const s = (fit + (cover - fit) * k) * zoom, w = bmp.width * s, h = bmp.height * s;
+    ctx.globalAlpha = 1;
+    if (alpha === 1) { ctx.fillStyle = '#28050c'; ctx.fillRect(0, 0, film.width, film.height); }
+    ctx.globalAlpha = alpha; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, (film.width - w) / 2, film.height * (0.36 + 0.14 * k) - h / 2, w, h);
+    ctx.globalAlpha = 1;
+  };
+  const soft = (x) => { const v = clamp(x, 0, 1); return v * v * (3 - 2 * v); };
+  const drawPhone = (p) => {
+    // grows to full screen as scrolling starts, and opens out again at the end of the walk
+    const k = Math.min(soft(p / 0.12), soft((0.98 - p) / 0.1));
+    stage.classList.toggle('is-full', k > 0.6);
+    const moving = p !== target;                     // blend frames only while moving; rest on one sharp frame
+    const { a, b, t } = blendFrames(p, count);
+    const A = nearest(moving ? a : Math.round(p * (count - 1)));
+    if (!A) return false;
+    paintWide(A, 1, k);
+    const B = moving && bitmaps.get(b);
+    if (B && B !== A && t > 0.03) paintWide(B, 1, k, t);
+    return true;
   };
   const draw = (p) => {
     if (opening) return false;                       // the opening zoom owns the canvas
-    if (phone.matches) { const F = nearest(Math.round(p * (count - 1))); if (F) paintWide(F); return !!F; }
+    if (phone.matches) return drawPhone(p);
     if (portrait) {                                  // phones: one sharp frame, never two mixed (that looked blurred)
       const F = nearest(Math.round(p * (count - 1)));
       if (F) paint(F, 1);
@@ -148,7 +166,7 @@ function boot(stage) {
     raf = 0;
     if (free || !inView || document.hidden) return;
     const dt = Math.min((now - lastT) / 1000 || 0.016, 0.05); lastT = now;
-    cur = smoothTo(cur, target, dt, 8);
+    cur = smoothTo(cur, target, dt, phone.matches ? 5.5 : 8);   // a longer glide on phones
     if (Math.abs(cur - drawn) > 1e-5 && draw(cur)) { drawn = cur; updateUI(cur); }
     if (cur !== target || drawn !== cur) raf = requestAnimationFrame(tick);
   };

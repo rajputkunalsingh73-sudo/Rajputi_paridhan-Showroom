@@ -438,3 +438,8 @@ fieldset.opt { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
 @media (max-width: 700px) and (orientation: portrait) {
   .stage.is-live .stage__dots { flex-direction: row; top: calc(var(--nav-h) + 8px); }
 }
+@media (max-width: 700px) and (orientation: portrait) {
+  .stage.is-live .stage__veil { transition: opacity .3s; }
+  .stage.is-live.is-full .stage__veil { background: linear-gradient(180deg, transparent 0 58%, rgb(40 5 12 / 70%) 76%, rgb(40 5 12 / 92%)); }
+  .stage.is-live.is-full.is-free .stage__veil { background: none; }
+}
