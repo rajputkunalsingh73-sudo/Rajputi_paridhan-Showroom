@@ -355,3 +355,34 @@ fieldset.opt { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
   .stage__hint { display: none; }
 }
 @media (max-height: 560px) and (orientation: landscape) { .intro__lead, .stage .intro__crest { display: none; } }
+
+/* ===================== Phone fixes: one bottom bar, nothing overlapping ===================== */
+@media (max-width: 700px) {
+  /* --toolbar = height hidden behind the phone browser's address/tool bar */
+  .stage { --toolbar: 0px; }
+  @supports (height: 100svh) { .stage.is-live { --toolbar: calc(100lvh - 100svh); } }
+  .stage__hud { left: 18px; right: 18px; bottom: calc(18px + var(--toolbar) + env(safe-area-inset-bottom)); flex-wrap: nowrap; gap: 10px; }
+  .stage__hud a, .stage__hud button { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+  .stage__hud [data-stage-fullscreen] { display: none; }
+  .stage__hud a.hud-skip { background: rgb(58 6 15 / 80%); color: var(--gold-light); border-color: var(--gold); min-height: 44px; }
+  .stage__intro { padding-bottom: calc(80px + var(--toolbar) + env(safe-area-inset-bottom)); }
+  .stage__caps { bottom: calc(80px + var(--toolbar) + env(safe-area-inset-bottom)); }
+  .stage__status, .stage__loading { bottom: calc(74px + var(--toolbar) + env(safe-area-inset-bottom)); }
+  .stage__loading { bottom: calc(66px + var(--toolbar) + env(safe-area-inset-bottom)); }
+  /* chapter dots: small column top-right, away from the text */
+  .stage__dots { left: auto; right: 12px; top: calc(var(--nav-h) + 18px); transform: none; gap: 0; }
+  .stage__dots button { width: 36px; justify-content: center; }
+  .stage__veil { background: linear-gradient(0deg, rgb(40 5 12 / 92%) 0%, rgb(40 5 12 / 70%) 40%, transparent 68%); }
+  .cap .deva { font-size: 2rem; }
+  /* 16px stops iPhone from zooming in when a field is tapped */
+  input, select, textarea { font-size: 16px; }
+}
+@media (max-width: 560px) {
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 28px 18px; }
+  .footer-grid > :first-child, .footer-grid > :last-child { grid-column: 1 / -1; }
+}
+
+/* Phones: show content as soon as it scrolls in, no fade-in that looks like a blank screen */
+@media (max-width: 700px) {
+  .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+}
