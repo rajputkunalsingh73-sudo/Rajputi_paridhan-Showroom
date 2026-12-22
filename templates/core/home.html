@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% load static shop_tags %}
+{% block body_attrs %}data-hero{% endblock %}
+{% block head %}
+<link rel="preload" as="image" href="{% static 'showroom/images/showroom-poster.jpg' %}" fetchpriority="high">
+<noscript><style>.stage__chapters{display:grid!important}.stage__hud,.stage__hint,.stage__bar{display:none}</style></noscript>
+{% if jsonld %}<script type="application/ld+json" nonce="{{ csp_nonce }}">{{ jsonld|safe }}</script>{% endif %}
+{% endblock %}
+
+{% block content %}
+{# 1. The scroll-driven 3D showroom opens the page. Nothing else repeats it. #}
+{% wa_link "Hello! I would like to see your Rajputi poshak collection." as wa_hero %}
+<section class="stage" id="showroom" data-stage data-count="180" data-d="{% static 'showroom/frames/d/001.webp' %}" data-m="{% static 'showroom/frames/m/001.webp' %}" data-model-url="{% static 'showroom/models/showroom.glb' %}" aria-label="3D showroom. Scroll to walk through the shop.">
+  <div class="stage__pin">
+    <img class="stage__poster" src="{% static 'showroom/images/showroom-poster.jpg' %}" alt="The showroom aisle with shelves on both sides" width="1920" height="1080" fetchpriority="high">
+    <canvas class="stage__film" data-film-canvas aria-hidden="true"></canvas>
+    <div class="stage__veil"></div><span class="stage__corner" aria-hidden="true"></span>
+    <div class="wrap stage__intro" data-stage-intro>
+      <div class="intro">
+        <div>
+          <img class="intro__crest" src="{% if shop.logo %}{{ shop.logo.url }}{% else %}{% static 'brand/crest.png' %}{% endif %}" alt="" width="120" height="84">
+          {% if shop.shop_name_hindi %}<h1 id="home-title" class="wordmark" lang="hi">{{ shop.hindi_first }}{% if shop.hindi_rest %} <small>{{ shop.hindi_rest }}</small>{% endif %}<span class="visually-hidden"> ({{ shop.shop_name }})</span></h1>{% else %}<h1 id="home-title" class="wordmark">{{ shop.shop_name }}</h1>{% endif %}
+          <p class="intro__hi" lang="hi">शाही पोशाक, दुल्हन पोशाक एवं कॉटन संग्रह</p>
+          <p class="intro__lead">Scroll to walk through our showroom, shelf by shelf. You can skip it at any time.</p>
+          <div class="intro__actions">
+            <a class="btn btn--shimmer btn--lg" href="{% url 'catalog:collections' %}">Shop collection</a>
+            {% if wa_hero %}<a class="btn btn--wa btn--lg" href="{{ wa_hero }}" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp us</a>{% endif %}
+          </div>
+        </div>
+        {% if shop.owner_name or shop.phone %}
+        <div class="owner">
+          {% if shop.owner_name %}<div class="owner__name" lang="hi">{{ shop.owner_name }}</div>{% endif %}
+          {% if shop.phone %}<a href="tel:{{ shop.phone }}"><svg aria-hidden="true"><use href="#i-phone"/></svg>{{ shop.phone }}</a>{% endif %}
+          {% if shop.phone_secondary %}<a href="tel:{{ shop.phone_secondary }}"><svg aria-hidden="true"><use href="#i-phone"/></svg>{{ shop.phone_secondary }}</a>{% endif %}
+        </div>{% endif %}
+      </div>
+    </div>
+    <div class="wrap stage__caps" aria-live="polite">
+      {% for hi, en, text, a, b in captions %}<div class="cap" data-cap="{{ forloop.counter }}" data-from="{{ a }}" data-to="{{ b }}"><span class="deva" lang="hi">{{ hi }}</span><h3>{{ en }}</h3><p>{{ text }}</p>{% if forloop.last %}<p class="cap__cta"><a class="btn btn--sm" href="{% if collection_cards %}#collections{% else %}#featured{% endif %}" data-skip-showroom>Continue to shop</a> <a class="btn btn--sm btn--light" href="#visit">Visit us</a></p>{% endif %}</div>{% endfor %}
+    </div>
+    <nav class="stage__dots" aria-label="Showroom chapters">{% for hi, en, text, a, b in captions %}<button type="button" data-dot="{{ forloop.counter0 }}" aria-label="Go to: {{ en }}"><span>{{ en }}</span></button>{% endfor %}</nav>
+    <i class="stage__prog" data-stage-prog aria-hidden="true"></i>
+    <div class="stage__hint" data-stage-hint aria-hidden="true">Scroll<i></i></div>
+    <p class="stage__status" data-stage-status role="status" aria-live="polite">Preparing the showroom…</p>
+    <progress class="stage__loading" data-stage-loading max="1" value="0" aria-label="Loading the 3D showroom" hidden></progress>
+    <div class="stage__hud">
+      <a class="hud-skip" href="#welcome" data-skip-showroom>Skip showroom</a>
+      <button type="button" data-stage-free aria-pressed="false">Explore freely</button>
+      <button type="button" data-stage-fullscreen aria-pressed="false">Fullscreen</button>
+    </div>
+  </div>
+  <div class="stage__chapters">
+    {% for hi, en, text, a, b in captions %}<figure class="chapter"><img src="{% static chapter_images|index:forloop.counter0 %}" alt="{{ en }}" loading="lazy" width="1440" height="900"><figcaption class="wrap"><span class="deva" lang="hi">{{ hi }}</span><p>{{ text }}</p></figcaption></figure>{% endfor %}
+  </div>
+</section>
+<div class="stage__note"><div class="wrap">This is a 3D reconstruction made from photographs of the showroom. Stock and displays in the shop change from day to day.</div></div>
+
+
+{# 3. Welcome: the brand portrait, right after the showroom. Shopping and WhatsApp stay one tap away. #}
+<section class="hero" id="welcome" aria-labelledby="welcome-title">
+  <div class="hero__bg" aria-hidden="true"></div>
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <img class="hero__crest" src="{% if shop.logo %}{{ shop.logo.url }}{% else %}{% static 'brand/crest.png' %}{% endif %}" alt="" width="120" height="84">
+      {% if shop.shop_name_hindi %}<h2 id="welcome-title" class="wordmark" lang="hi">{{ shop.hindi_first }}{% if shop.hindi_rest %} <small>{{ shop.hindi_rest }}</small>{% endif %}<span class="visually-hidden"> ({{ shop.shop_name }})</span></h2>{% else %}<h2 id="welcome-title" class="wordmark">{{ shop.shop_name }}</h2>{% endif %}
+      <p class="hero__hi" lang="hi">शाही पोशाक, दुल्हन पोशाक एवं कॉटन संग्रह</p>
+      {% if shop.tagline %}<p class="hero__en">{{ shop.tagline }}</p>{% endif %}
+      <div class="hero__actions">
+        <a class="btn btn--shimmer btn--lg" href="{% url 'catalog:collections' %}">Shop collection</a>
+        {% if wa_hero %}<a class="btn btn--wa btn--lg" href="{{ wa_hero }}" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>WhatsApp us</a>{% endif %}
+      </div>
+      <ul class="hero__facts">
+        {% if shop.cod_enabled %}<li>Cash on Delivery</li>{% endif %}
+        {% if shop.free_delivery_above %}<li>Free delivery above {{ shop.free_delivery_above|inr }}</li>{% endif %}
+        <li>See it in person at our showroom</li>
+      </ul>
+      <a class="hero__walk" href="#showroom">Watch the 3D showroom walkthrough again <span aria-hidden="true">&uarr;</span></a>
+    </div>
+    <div class="hero__art">
+      <div class="hero__arch"><img data-parallax loading="lazy" src="{% if shop.hero_image %}{{ shop.hero_image.url }}{% else %}{% static 'brand/woman-arch.webp' %}{% endif %}" alt="A bride in a red embroidered Rajputi poshak with a gold gota border" width="508" height="1220"></div>
+      <span class="hero__medal hero__medal--a"><img src="{% static 'brand/piece-1.webp' %}" alt="" width="84" height="84"></span>
+      <span class="hero__medal hero__medal--b"><img src="{% static 'brand/piece-3.webp' %}" alt="" width="84" height="84"></span>
+    </div>
+  </div>
+</section>
+
+{# 2. Collection cards #}
+{% if collection_cards %}
+<section class="section section--ivory" id="collections" aria-labelledby="cc-title">
+  <div class="wrap">
+    <div class="sec-head"><span class="deva" id="cc-title" role="heading" aria-level="2" lang="hi">हमारा संग्रह</span><small>Shop by collection</small></div>
+    <div class="cc-grid">
+      {% for card in collection_cards %}
+      <a class="cc" href="{{ card.category.get_absolute_url }}" data-reveal style="--i:{{ forloop.counter0 }}">
+        <span class="cc__arch">{% if card.cover %}<img src="{{ card.cover.url }}" alt="" loading="lazy" width="480" height="640">{% else %}<b aria-hidden="true">{{ card.hindi|slice:":1" }}</b>{% endif %}</span>
+        <span class="cc__text"><span class="cc__hi deva" lang="hi">{{ card.hindi }}</span><span class="cc__en">{{ card.label }}</span><span class="cc__blurb">{{ card.blurb }}</span><span class="cc__meta">{% if card.count %}{{ card.count }} piece{{ card.count|pluralize }}{% else %}Coming soon{% endif %}</span></span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# 5. Brand introduction #}
+<section class="section section--dark" id="brand" aria-labelledby="intro-title">
+  <div class="wrap split">
+    <div>
+      <div class="sec-head"><span class="deva" id="intro-title" role="heading" aria-level="2" lang="hi">शाही पोशाक, दुल्हन पोशाक एवं कॉटन संग्रह</span><small>Exquisite Rajputi Poshak &amp; Ethnic Wear</small></div>
+      {% if shop.about_text %}<p class="prose lede">{{ shop.about_text|truncatewords:60 }}</p>{% endif %}
+      {% if shop.owner_name %}<p class="deva" style="font-size:1.4rem;color:var(--gold-light)">{{ shop.owner_name }}</p>{% endif %}
+      <p><a class="btn" href="{% url 'core:about' %}">About us</a></p>
+    </div>
+    <div>
+      <div class="arch"><div class="arch__in"><img src="{% static 'brand/woman-arch.webp' %}" alt="A bride in a red embroidered Rajputi poshak with gold border" loading="lazy" width="508" height="1220"></div></div>
+      <div class="pieces" aria-label="Pieces from the showroom">
+        <span class="piece"><img src="{% static 'brand/piece-1.webp' %}" alt="Red and yellow embroidered poshak" loading="lazy" width="84" height="84"></span>
+        <span class="piece"><img src="{% static 'brand/piece-2.webp' %}" alt="Dark teal poshak with silver work" loading="lazy" width="84" height="84"></span>
+        <span class="piece"><img src="{% static 'brand/piece-3.webp' %}" alt="Purple poshak with embroidery" loading="lazy" width="84" height="84"></span>
+        <span class="piece"><img src="{% static 'brand/piece-4.webp' %}" alt="Red cotton set" loading="lazy" width="84" height="84"></span>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="goldband"><p lang="hi">हमारे यहाँ कॉटन सूट, पोशाक, दुल्हन पोशाक, कॉटन जोड़ एवं सभी प्रकार की ओढ़नी उपलब्ध है।</p></div>
+
+{# Featured products #}
+<section class="section section--tint" id="featured" aria-labelledby="fp-title">
+  <div class="wrap">
+    <div class="sec-head sec-head--row"><div><span class="deva" id="fp-title" role="heading" aria-level="2" lang="hi">{% if featured_is_curated %}चुनिंदा पोशाकें{% else %}हमारी पोशाकें{% endif %}</span><small>{% if featured_is_curated %}Featured pieces{% else %}From the showroom{% endif %}</small></div><a class="btn btn--ghost" href="{% url 'catalog:shop' %}">Shop all</a></div>
+    {% if featured %}
+    <div class="products{% if featured|length >= 5 %} products--editorial{% endif %}">{% for product in featured %}{% include "partials/_card.html" %}{% endfor %}</div>
+    {% else %}
+    <p class="empty">Our online catalogue is being prepared. Visit the showroom or message us on WhatsApp to see what is in stock.</p>
+    {% endif %}
+  </div>
+</section>
+
+{# New arrivals #}
+{% if new_arrivals %}
+<section class="section" id="new" aria-labelledby="na-title">
+  <div class="wrap">
+    <div class="sec-head sec-head--row"><div><span class="deva" id="na-title" role="heading" aria-level="2" lang="hi">नया संग्रह</span><small>New arrivals</small></div><a class="btn btn--ghost" href="{% url 'catalog:shop' %}?sort=new">See all new</a></div>
+    <div class="products products--4">{% for product in new_arrivals %}{% include "partials/_card.html" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{# Bestsellers: only appears once real orders exist #}
+{% if bestsellers %}
+<section class="section section--tint" id="bestsellers" aria-labelledby="bs-title">
+  <div class="wrap">
+    <div class="sec-head"><span class="deva" id="bs-title" role="heading" aria-level="2" lang="hi">सबसे ज़्यादा पसंद</span><small>Bestsellers</small></div>
+    <div class="products products--4">{% for product in bestsellers %}{% include "partials/_card.html" %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+{# Shop information #}
+{% wa_link "Hello! I would like to visit the showroom. Could you share the timings?" as wa_visit %}
+<section class="section section--dark" id="visit" aria-labelledby="ct-title">
+  <div class="wrap split visit">
+    <div>
+      <div class="sec-head"><span class="deva" id="ct-title" role="heading" aria-level="2" lang="hi">हमारा पता</span><small>Visit the showroom</small></div>
+      {% if shop.address %}<address class="visit__addr deva" lang="hi">{{ shop.address|linebreaksbr }}</address>{% endif %}
+      <ul class="facts">
+        {% if shop.owner_name %}<li lang="hi">{{ shop.owner_name }}</li>{% endif %}
+        {% if shop.phone %}<li>Phone: <a href="tel:{{ shop.phone }}">{{ shop.phone }}</a>{% if shop.phone_secondary %} &nbsp;|&nbsp; <a href="tel:{{ shop.phone_secondary }}">{{ shop.phone_secondary }}</a>{% endif %}</li>{% endif %}
+        {% if shop.business_hours %}<li>{{ shop.business_hours|linebreaksbr }}</li>{% else %}<li>Showroom timings: message us on WhatsApp to confirm before you visit.</li>{% endif %}
+      </ul>
+      <div class="visit__actions">
+        {% if shop.maps_url %}<a class="btn btn--shimmer" href="{{ shop.maps_url }}" target="_blank" rel="noopener">Get directions</a>{% endif %}
+        {% if shop.phone %}<a class="btn btn--light" href="tel:{{ shop.phone }}">Call the shop</a>{% endif %}
+        {% if wa_visit %}<a class="btn btn--wa" href="{{ wa_visit }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}
+      </div>
+      {% include "partials/_join.html" with hide_maps=True %}
+    </div>
+    {% if shop.maps_embed_safe %}<iframe class="map" src="{{ shop.maps_embed_safe }}" title="Map to {{ shop.shop_name }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>{% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script type="importmap" nonce="{{ csp_nonce }}">
+{ "imports": {
+  "film-core": "{% static 'showroom/film-core.js' %}",
+  "three": "{% static 'vendor/three/three.module.js' %}",
+  "three/addons/controls/OrbitControls.js": "{% static 'vendor/three/addons/controls/OrbitControls.js' %}",
+  "three/addons/loaders/GLTFLoader.js": "{% static 'vendor/three/addons/loaders/GLTFLoader.js' %}",
+  "three/addons/libs/meshopt_decoder.module.js": "{% static 'vendor/three/addons/libs/meshopt_decoder.module.js' %}"
+} }
+</script>
+<script type="module" src="{% static 'showroom/stage.js' %}"></script>
+<script src="{% static 'vendor/gsap/gsap.min.js' %}" defer></script>
+<script src="{% static 'vendor/gsap/ScrollTrigger.min.js' %}" defer></script>
+<script src="{% static 'js/home.js' %}" defer></script>
+{% endblock %}

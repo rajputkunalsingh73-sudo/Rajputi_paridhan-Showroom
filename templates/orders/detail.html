@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap page-head"><h1>Order {{ order.order_number }}</h1><p class="lede"><span class="status-pill">{{ order.get_status_display }}</span> <span class="status-pill">{{ order.get_payment_status_display }}</span> {% if order.tracking_number %}Courier: {{ order.courier }} {{ order.tracking_number }}{% endif %}</p></div>
+<section class="section" style="padding-top:16px"><div class="wrap two-col">
+  <div>{% include "orders/_summary.html" %}
+    {% if order.needs_online_payment %}<p style="margin-top:18px"><a class="btn" href="{% url 'payments:pay' order.order_number %}">Pay now</a></p>{% endif %}
+    {% if order.can_cancel %}<form method="post" action="{% url 'orders:cancel' order.order_number %}" style="margin-top:18px">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">Cancel this order</button></form>{% endif %}</div>
+  <aside class="panel"><h2>Delivering to</h2><p>{{ order.full_name }}<br>{% for l in order.address_lines %}{{ l }}<br>{% endfor %}{{ order.phone }}</p><h3>Progress</h3>{% include "orders/_timeline.html" %}</aside>
+</div></section>
+{% endblock %}

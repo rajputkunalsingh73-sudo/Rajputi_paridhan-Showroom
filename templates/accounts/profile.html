@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap page-head"><h1>Your account</h1></div>
+<section class="section" style="padding-top:16px"><div class="wrap">{% include "accounts/_subnav.html" with current="profile" %}
+  <form method="post" class="auth" style="margin:0" novalidate>{% csrf_token %}{% for field in form %}{% include "partials/_field.html" with field=field %}{% endfor %}
+  <p class="link-quiet">Signed in as {{ user.email }}</p><button class="btn" type="submit">Save changes</button></form>
+  {% if user.is_staff %}<p style="margin-top:24px"><a href="{% url 'dashboard:index' %}">Open the shopkeeper dashboard</a></p>{% endif %}
+</div></section>
+{% endblock %}

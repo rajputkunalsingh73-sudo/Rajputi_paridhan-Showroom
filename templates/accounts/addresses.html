@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap page-head"><h1>Saved addresses</h1></div>
+<section class="section" style="padding-top:16px"><div class="wrap">{% include "accounts/_subnav.html" with current="addresses" %}
+  {% for a in addresses %}<div class="panel" style="margin-bottom:14px"><p>{{ a.full_name }}{% if a.is_default %} <span class="status-pill">Default</span>{% endif %}<br>{{ a.line1 }}{% if a.line2 %}, {{ a.line2 }}{% endif %}<br>{{ a.city }}, {{ a.state }} {{ a.pincode }}<br>{{ a.phone }}</p>
+    <a class="btn btn--ghost btn--sm" href="{% url 'accounts:address_edit' a.pk %}">Edit</a>
+    <form method="post" action="{% url 'accounts:address_delete' a.pk %}" style="display:inline">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">Delete</button></form></div>
+  {% empty %}<p class="empty">No saved addresses yet.</p>{% endfor %}
+  <a class="btn" href="{% url 'accounts:address_new' %}">Add an address</a>
+</div></section>
+{% endblock %}

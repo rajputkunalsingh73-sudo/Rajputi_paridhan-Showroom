@@ -1,0 +1,27 @@
+{% load shop_tags %}
+{% with img=product.primary_image %}
+<article class="card" data-card>
+  <a class="card__img" href="{{ product.get_absolute_url }}" aria-label="{{ product.name }}">
+    {% if img %}<img src="{% if img.thumb %}{{ img.thumb.url }}{% else %}{{ img.image.url }}{% endif %}" alt="{{ img.alt_text|default:product.name }}" loading="lazy" decoding="async" width="480" height="640" sizes="(max-width: 700px) 46vw, (max-width: 1100px) 30vw, 280px">{% else %}<span class="card__noimg">Photo coming soon</span>{% endif %}
+    {% with alt=product.secondary_image %}{% if alt %}<img class="card__alt" src="{% if alt.thumb %}{{ alt.thumb.url }}{% else %}{{ alt.image.url }}{% endif %}" alt="" loading="lazy" decoding="async" width="480" height="640" aria-hidden="true">{% endif %}{% endwith %}
+    {% if product.has_spin %}<span class="badge360" title="Has a 360° view">360°</span>{% endif %}
+    {% if not product.in_stock %}<span class="badge badge--out">Out of stock</span>{% elif product.discount_percent %}<span class="badge">{{ product.discount_percent }}% off</span>{% endif %}
+  </a>
+  <button class="card__wish{% if product.pk in wishlist_ids %} is-on{% endif %}" type="button" data-wish data-product-id="{{ product.pk }}" data-url="{% url 'accounts:wishlist_toggle' %}" aria-pressed="{% if product.pk in wishlist_ids %}true{% else %}false{% endif %}" aria-label="Add {{ product.name }} to wishlist"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>
+  <div class="card__body">
+    <div class="card__cat">{{ product.category.name }}</div>
+    <h3 class="card__name"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+    <div class="price">{{ product.price|inr }}{% if product.discount_percent %}<s>{{ product.original_price|inr }}</s>{% endif %}</div>
+    <div class="stock {% if not product.in_stock %}stock--out{% elif product.is_low_stock %}stock--low{% else %}stock--in{% endif %}"><i aria-hidden="true"></i>{{ product.availability_label }}</div>
+    {% with colors=product.colors.all %}{% if colors|length > 1 or colors.0.hex_code %}<ul class="dots" aria-label="Colours: {% for c in colors %}{{ c.name }}{% if not forloop.last %}, {% endif %}{% endfor %}">{% for c in colors|slice:":5" %}{% if c.hex_code %}<li style="background:{{ c.hex_code }}" title="{{ c.name }}"></li>{% endif %}{% endfor %}</ul>{% endif %}{% endwith %}
+  </div>
+  <div class="card__actions">
+    <button class="btn btn--ghost btn--sm" type="button" data-quick data-url="{% url 'catalog:quick' product.slug %}">Quick view</button>
+    {% if product.in_stock %}
+      {% if product.sizes.all or product.colors.all %}<a class="btn btn--sm" href="{{ product.get_absolute_url }}">Choose options</a>
+      {% else %}<form method="post" action="{% url 'cart:add' %}" data-ajax-cart style="display:contents">{% csrf_token %}<input type="hidden" name="product_id" value="{{ product.pk }}"><input type="hidden" name="quantity" value="1"><button class="btn btn--sm" type="submit">Add to cart</button></form>{% endif %}
+    {% endif %}
+    {% wa_product_link product as wa %}{% if wa %}<a class="btn btn--wa btn--sm btn--icon" href="{{ wa }}" target="_blank" rel="noopener" aria-label="Enquire about {{ product.name }} on WhatsApp"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg></a>{% endif %}
+  </div>
+</article>
+{% endwith %}

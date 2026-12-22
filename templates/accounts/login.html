@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap page-head"><h1>Sign in</h1></div>
+<section class="section" style="padding-top:16px"><div class="wrap auth">
+  <form method="post" novalidate>{% csrf_token %}{{ form.non_field_errors }}
+    {% include "partials/_field.html" with field=form.username %}{% include "partials/_field.html" with field=form.password %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn" type="submit">Sign in</button>
+  </form>
+  <p style="margin-top:20px">New here? <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a>. You can also <a href="{% url 'orders:track' %}">track an order</a> without one.</p>
+</div></section>
+{% endblock %}

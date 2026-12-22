@@ -1,0 +1,124 @@
+{% load static shop_tags %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if meta_title %}{{ meta_title }} | {{ shop.shop_name }}{% else %}{{ shop.shop_name }}{% if shop.tagline %} | {{ shop.tagline }}{% endif %}{% endif %}</title>
+  <meta name="description" content="{{ meta_description|default:shop.tagline }}">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="theme-color" content="#3a0b17">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:site_name" content="{{ shop.shop_name }}">
+  <meta property="og:title" content="{{ meta_title|default:shop.shop_name }}">
+  <meta property="og:description" content="{{ meta_description|default:shop.tagline }}">
+  <meta property="og:type" content="{{ og_type|default:'website' }}">
+  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% if og_image %}{{ og_image }}{% else %}{% static 'showroom/images/showroom-poster.jpg' %}{% endif %}">
+  <script nonce="{{ csp_nonce }}">document.documentElement.classList.add('js');try{if(localStorage.getItem('rajputi-motion')==='reduce')document.documentElement.dataset.motionReduced='true'}catch(e){}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Hind:wght@400;500&family=Jost:wght@400;500&family=Yatra+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="stylesheet" href="{% static 'css/premium.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body {% block body_attrs %}{% endblock %}>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.700 4 4.500 7.200 4.500c1.900 0 3.500 1 4.800 2.800 1.300-1.800 2.900-2.800 4.800-2.800 3.200 0 5.500 3.200 4.400 6.600-1.700 4.800-9.200 9.400-9.200 9.400Z"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.200 3.600-7 8-7s8 2.800 8 7"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.500" width="10" height="19" rx="2"/><path d="M11 18.500h2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.200"/><circle cx="17.200" cy="6.800" r=".8"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 3a9 9 0 0 0-7.700 13.600L3 21l4.500-1.200A9 9 0 1 0 12 3Zm4.600 12.300c-.2.600-1.200 1.100-1.700 1.200-.4.100-1 .1-1.600-.1-.4-.1-.9-.3-1.500-.6-2.600-1.100-4.300-3.700-4.400-3.900-.1-.2-1-1.300-1-2.500s.6-1.800.9-2c.2-.2.500-.3.700-.3h.5c.2 0 .4 0 .5.4.2.500.7 1.700.7 1.800.1.100.1.300 0 .4-.1.200-.1.300-.3.500l-.4.500c-.1.100-.3.300-.1.600.2.300.7 1.100 1.500 1.800 1 .9 1.900 1.200 2.200 1.300.3.100.4.100.6-.1l.8-1c.2-.3.400-.2.600-.1l1.800.9c.3.100.4.200.5.300.1.200.1.700-.1 1.300Z"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h4l3 3v4h-7"/><circle cx="6.500" cy="17.500" r="1.800"/><circle cx="16.500" cy="17.500" r="1.800"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.500" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.800"/></symbol>
+  <symbol id="i-return" viewBox="0 0 24 24"><path d="M4 8h11a5 5 0 0 1 0 10H8"/><path d="m8 4-4 4 4 4"/></symbol>
+  <symbol id="i-360" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M12 3v3M12 18v3"/></symbol>
+  <symbol id="i-group" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.200"/><circle cx="17" cy="9.500" r="2.500"/><path d="M3 20c0-3.500 2.800-5.500 6-5.500s6 2 6 5.500M15.500 14.800c3 0 5.500 1.600 5.500 5"/></symbol>
+</svg>
+
+<header class="site-header">
+  <div class="wrap site-header__in">
+    <a class="brand" href="{% url 'core:home' %}" aria-label="{{ shop.shop_name }} home">
+      <img src="{% if shop.logo %}{{ shop.logo.url }}{% else %}{% static 'brand/crest.png' %}{% endif %}" alt="" width="68" height="48">
+      <span class="brand__name">{{ shop.display_name }}</span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="{% url 'core:home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Home</a>
+      <a href="{% url 'catalog:collections' %}" {% if request.resolver_match.url_name in 'collections category' %}aria-current="page"{% endif %}>Collections</a>
+      <a href="{% url 'catalog:shop' %}" {% if request.resolver_match.url_name == 'shop' %}aria-current="page"{% endif %}>Shop</a>
+      <a href="{% url 'core:about' %}" {% if request.resolver_match.url_name == 'about' %}aria-current="page"{% endif %}>About us</a>
+      <a href="{% url 'core:contact' %}" {% if request.resolver_match.url_name == 'contact' %}aria-current="page"{% endif %}>Contact</a>
+      <a class="nav__shop" href="{% url 'dashboard:upload' %}" rel="nofollow">{% if user.is_staff %}Upload items{% else %}Shopkeeper{% endif %}</a>
+    </nav>
+    <div class="tools">
+      <button class="tool" type="button" data-search-btn aria-label="Search products" aria-expanded="false"><svg><use href="#i-search"/></svg></button>
+      <a class="tool" href="{% url 'accounts:wishlist' %}" aria-label="Wishlist"><svg><use href="#i-heart"/></svg></a>
+      <a class="tool" href="{% url 'cart:detail' %}" aria-label="Shopping cart, {{ cart_count }} item{{ cart_count|pluralize }}"><svg><use href="#i-bag"/></svg>{% if cart_count %}<span class="count">{{ cart_count }}</span>{% endif %}</a>
+      <a class="tool" href="{% if user.is_authenticated %}{% url 'accounts:profile' %}{% else %}{% url 'accounts:login' %}{% endif %}" aria-label="{% if user.is_authenticated %}Your account{% else %}Sign in{% endif %}"><svg><use href="#i-user"/></svg></a>
+      <button class="tool menu-btn" type="button" data-menu-btn aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><svg><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+  <div class="search-bar" data-search-bar>
+    <div class="wrap"><form action="{% url 'catalog:shop' %}" method="get" role="search">
+      <input type="search" name="q" placeholder="Search by name, fabric or SKU" aria-label="Search products" maxlength="100">
+      <button class="btn" type="submit">Search</button>
+    </form></div>
+  </div>
+</header>
+
+{% if messages %}<div class="wrap" style="margin-top:16px"><ul class="messages" role="status">{% for m in messages %}<li class="msg {% if m.tags == 'error' %}msg--error{% elif m.tags == 'success' %}msg--success{% endif %}">{{ m }}</li>{% endfor %}</ul></div>{% endif %}
+
+<main id="main">{% block content %}{% endblock %}</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand"><img src="{% if shop.logo %}{{ shop.logo.url }}{% else %}{% static 'brand/crest.png' %}{% endif %}" alt=""><h2 style="margin:0">{{ shop.display_name }}</h2></div>
+        {% if shop.tagline %}<p>{{ shop.tagline }}</p>{% endif %}
+        <p>
+          {% if shop.instagram_url %}<a href="{{ shop.instagram_url }}" rel="noopener" target="_blank">Instagram</a>{% endif %}
+          {% if shop.facebook_url %} &nbsp;|&nbsp; <a href="{{ shop.facebook_url }}" rel="noopener" target="_blank">Facebook</a>{% endif %}
+          {% if shop.whatsapp_group_url %} &nbsp;|&nbsp; <a href="{{ shop.whatsapp_group_url }}" rel="noopener" target="_blank">WhatsApp group</a>{% endif %}
+        </p>
+      </div>
+      <div><h2>Explore</h2><ul>
+        <li><a href="{% url 'catalog:shop' %}">Shop all</a></li>
+        <li><a href="{% url 'core:home' %}#showroom">3D showroom</a></li>
+        <li><a href="{% url 'catalog:collections' %}">Collections</a></li>
+        <li><a href="{% url 'core:about' %}">About us</a></li>
+        <li><a href="{% url 'core:contact' %}">Contact</a></li>
+        <li><a href="{% url 'orders:track' %}">Track an order</a></li>
+      </ul></div>
+      <div><h2>Collections</h2><ul>
+        {% for c in footer_categories %}<li><a href="{{ c.get_absolute_url }}">{{ c.name }}{% if c.name_hindi %} <span class="deva">{{ c.name_hindi }}</span>{% endif %}</a></li>{% endfor %}
+      </ul></div>
+      <div><h2>Visit or call</h2>
+        {% if shop.owner_name %}<p class="deva" style="margin-bottom:6px">{{ shop.owner_name }}</p>{% endif %}
+        {% if shop.address %}<p>{{ shop.address|linebreaksbr }}</p>{% endif %}
+        {% if shop.phone %}<p>Phone: <a href="tel:{{ shop.phone }}">{{ shop.phone }}</a>{% if shop.phone_secondary %}, <a href="tel:{{ shop.phone_secondary }}">{{ shop.phone_secondary }}</a>{% endif %}</p>{% endif %}
+        {% if shop.email %}<p><a href="mailto:{{ shop.email }}">{{ shop.email }}</a></p>{% endif %}
+        {% if shop.business_hours %}<p>{{ shop.business_hours|linebreaksbr }}</p>{% endif %}
+      </div>
+    </div>
+    <div class="motion-preference"><span>Prefer less movement?</span> <button type="button" data-motion-toggle aria-pressed="false">Turn off motion effects</button></div>
+    <div class="footer-bottom">
+      <span>&copy; {% now "Y" %} {{ shop.shop_name }}{% if shop.shop_name_hindi %} ({{ shop.shop_name_hindi }}){% endif %}. All rights reserved.</span>
+      <span><a href="{% url 'core:policy' 'shipping' %}">Shipping</a> &nbsp; <a href="{% url 'core:policy' 'returns' %}">Returns</a> &nbsp; <a href="{% url 'core:policy' 'privacy' %}">Privacy</a> &nbsp; <a href="{% url 'core:policy' 'terms' %}">Terms</a></span>
+    </div>
+  </div>
+</footer>
+{% if shop.whatsapp_number and request.resolver_match.url_name != 'detail' %}<a class="wa-float" href="https://wa.me/{{ shop.whatsapp_number }}" target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.600L3 21l4.500-1.200A9 9 0 1 0 12 3Zm4.600 12.300c-.2.600-1.200 1.100-1.700 1.200-.4.100-1 .1-1.600-.1-.4-.1-.9-.3-1.500-.6-2.600-1.100-4.300-3.700-4.400-3.900-.1-.2-1-1.300-1-2.500s.6-1.800.9-2c.2-.2.500-.3.700-.3h.5c.2 0 .4 0 .5.400.2.500.7 1.700.7 1.800.1.100.1.300 0 .4-.1.200-.1.300-.3.500l-.4.500c-.1.100-.3.300-.1.600.2.300.7 1.100 1.500 1.800 1 .9 1.900 1.200 2.200 1.300.3.100.4.100.6-.1l.8-1c.2-.3.400-.2.600-.1l1.800.9c.3.100.4.200.5.300.1.200.1.700-.1 1.300Z"/></svg></a>{% endif %}
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+<div class="modal" data-modal role="dialog" aria-modal="true" aria-label="Quick view"><div class="modal__box"><button class="modal__close" type="button" data-modal-close aria-label="Close">&times;</button><div data-modal-body></div></div></div>
+<script src="{% static 'js/site.js' %}" defer></script>
+<script src="{% static 'js/premium.js' %}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

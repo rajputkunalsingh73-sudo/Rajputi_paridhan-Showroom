@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load shop_tags static %}
+{% block content %}
+<div class="wrap page-head"><h1>Pay securely</h1><p class="lede">Order {{ order.order_number }} | {{ order.total|inr }}. Pay by UPI, card or net banking in Razorpay's secure window. Card details are never sent to our server.</p></div>
+<section class="section" style="padding-top:16px"><div class="wrap">
+  <div id="pay-root" data-key="{{ key_id }}" data-amount="{{ amount_paise }}" data-rz-order="{{ payment.razorpay_order_id }}" data-order="{{ order.order_number }}" data-shop="{{ shop.shop_name }}" data-name="{{ order.full_name }}" data-email="{{ order.email }}" data-phone="{{ order.phone }}"></div>
+  <button id="pay-btn" class="btn btn--gold" type="button">Pay {{ order.total|inr }}</button>
+  <p id="pay-message" role="status" class="link-quiet" style="margin-top:14px"></p>
+  <form id="verify-form" method="post" action="{% url 'payments:verify' %}">{% csrf_token %}<input type="hidden" name="razorpay_order_id"><input type="hidden" name="razorpay_payment_id"><input type="hidden" name="razorpay_signature"></form>
+</div></section>
+{% endblock %}
+{% block scripts %}<script src="https://checkout.razorpay.com/v1/checkout.js"></script><script src="{% static 'js/pay.js' %}" defer></script>{% endblock %}

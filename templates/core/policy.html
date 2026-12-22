@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head wrap"><h1>{{ title }}</h1></div>
+<section class="section" style="padding-top:12px"><div class="wrap">
+  {% if body %}<div class="prose">{{ body }}</div>{% else %}<p class="empty" style="text-align:left">This policy has not been published yet.</p>{% endif %}
+</div></section>
+{% endblock %}

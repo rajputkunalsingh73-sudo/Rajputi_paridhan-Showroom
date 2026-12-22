@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}
+{% load shop_tags %}
+{% block content %}
+<div class="bar"><h1>Products</h1><a class="btn" href="{% url 'dashboard:upload' %}">Upload items</a></div>
+<form class="filters" method="get"><input type="search" name="q" value="{{ q }}" placeholder="Search name or code" aria-label="Search products"><select name="filter" data-autosubmit aria-label="Show"><option value="">All products</option><option value="low" {% if request.GET.filter == "low" %}selected{% endif %}>Low stock</option><option value="draft" {% if request.GET.filter == "draft" %}selected{% endif %}>Hidden</option></select><button class="btn btn--sm">Search</button></form>
+<table class="dtable"><thead><tr><th></th><th>Name</th><th>SKU</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead><tbody>
+{% for p in page.object_list %}{% with img=p.primary_image %}<tr>
+  <td data-label="">{% if img %}<img src="{% if img.thumb %}{{ img.thumb.url }}{% else %}{{ img.image.url }}{% endif %}" alt="" width="48" height="60" style="object-fit:cover">{% endif %}</td>
+  <td data-label="Name" class="dtable__main"><a href="{% url 'dashboard:product_edit' p.pk %}">{{ p.name }}</a><br><small>{{ p.category.name }}{% if p.spin_count %} &middot; 360° ({{ p.spin_count }}){% endif %}</small></td><td data-label="Code">{{ p.sku }}</td><td data-label="Price">{{ p.price|inr }}</td>
+  <td data-label="Stock"><form method="post" action="{% url 'dashboard:product_stock' p.pk %}" class="inline">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="number" name="stock" value="{{ p.stock }}" min="0" aria-label="Stock for {{ p.name }}"><button class="btn btn--sm">Set</button></form></td>
+  <td data-label="Status">{% if p.is_published %}<span class="pill pill--delivered">Published</span>{% else %}<span class="pill pill--cancelled">Hidden</span>{% endif %}{% if p.is_featured %} <span class="pill pill--pending">Featured</span>{% endif %}</td>
+  <td data-label="" class="dtable__act"><form method="post" action="{% url 'dashboard:product_toggle' p.pk 'is_published' %}" class="inline">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn--sm btn--ghost">{% if p.is_published %}Unpublish{% else %}Publish{% endif %}</button></form>
+  <form method="post" action="{% url 'dashboard:product_toggle' p.pk 'is_featured' %}" class="inline">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn--sm btn--ghost">{% if p.is_featured %}Unfeature{% else %}Feature{% endif %}</button></form></td></tr>{% endwith %}
+{% empty %}<tr><td colspan="7">No products yet. Add your first one.</td></tr>{% endfor %}</tbody></table>
+{% include "dashboard/_pager.html" %}
+{% endblock %}

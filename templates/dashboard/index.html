@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+{% load shop_tags %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="hello"><div><h1>{{ greeting }}{% if user.first_name %}, {{ user.first_name }}{% endif %}</h1><p class="lead">Here is how the shop is doing today.</p></div>
+  <a class="btn btn--lg btn--cta" href="{% url 'dashboard:upload' %}"><svg class="ico" aria-hidden="true"><use href="#d-plus"/></svg>Upload items</a></div>
+
+{% if stats.pending or stats.enquiries or stats.low_stock %}
+<ul class="todo" aria-label="Needs your attention">
+  {% if stats.pending %}<li><a href="{% url 'dashboard:order_list' %}?status=PENDING"><b>{{ stats.pending }}</b> open order{{ stats.pending|pluralize }} to confirm or pack</a></li>{% endif %}
+  {% if stats.enquiries %}<li><a href="{% url 'dashboard:enquiries' %}"><b>{{ stats.enquiries }}</b> new enquir{{ stats.enquiries|pluralize:"y,ies" }} to reply to</a></li>{% endif %}
+  {% if stats.low_stock %}<li><a href="{% url 'dashboard:product_list' %}?filter=low"><b>{{ stats.low_stock }}</b> piece{{ stats.low_stock|pluralize }} running low</a></li>{% endif %}
+</ul>{% endif %}
+
+<div class="stats">
+  <div class="stat"><span>Paid, last 30 days</span><b>{{ stats.revenue_30|inr }}</b></div>
+  <a class="stat" href="{% url 'dashboard:order_list' %}"><span>Orders this week</span><b>{{ stats.week_orders }}</b><small>{{ stats.week_value|inr }} in total</small></a>
+  <a class="stat" href="{% url 'dashboard:product_list' %}"><span>Products live</span><b>{{ stats.published }}</b><small>{{ stats.drafts }} hidden, {{ stats.out_of_stock }} out of stock</small></a>
+  <div class="stat"><span>Stock on hand</span><b>{{ stats.stock_value|inr }}</b><small>at selling price</small></div>
+</div>
+
+<div class="cols">
+  <section class="card-box"><h2>Sales, last 7 days</h2>
+    <div class="bars" role="img" aria-label="Order value for each of the last seven days">{% for d in days %}<div class="bars__col"><span class="bars__val">{% if d.count %}{{ d.count }}{% endif %}</span><i style="height:{{ d.pct }}%"></i><span class="bars__lbl">{{ d.label }}</span></div>{% endfor %}</div>
+    <p class="help">Bar height is the order value for the day; the number above is how many orders. Cancelled orders are left out.</p></section>
+  <section class="card-box"><h2>Order pipeline</h2>
+    <ul class="pipe">{% for label, n, value in pipeline %}<li><a href="{% url 'dashboard:order_list' %}?status={{ value }}"><span>{{ label }}</span><b>{{ n }}</b></a></li>{% endfor %}</ul></section>
+</div>
+
+<div class="cols">
+  <section class="card-box"><h2>Recent orders</h2>{% if recent_orders %}<ul class="rows">{% for o in recent_orders %}<li><a href="{% url 'dashboard:order_detail' o.order_number %}"><span><b>{{ o.full_name }}</b><small>{{ o.order_number }} &middot; {{ o.created_at|date:"d M" }}</small></span><span class="rows__r">{{ o.total|inr }}<small class="pill pill--{{ o.status|lower }}">{{ o.get_status_display }}</small></span></a></li>{% endfor %}</ul><p><a href="{% url 'dashboard:order_list' %}">See all orders</a></p>{% else %}<p class="empty-note">No orders yet. When someone orders, it appears here.</p>{% endif %}</section>
+  <section class="card-box"><h2>Needs restocking</h2>{% if low_products %}<ul class="rows">{% for p in low_products %}<li><a href="{% url 'dashboard:product_edit' p.pk %}"><span><b>{{ p.name }}</b><small>{{ p.sku }}</small></span><span class="rows__r"><small class="pill {% if p.stock == 0 %}pill--cancelled{% else %}pill--pending{% endif %}">{% if p.stock == 0 %}Out of stock{% else %}{{ p.stock }} left{% endif %}</small></span></a></li>{% endfor %}</ul>{% else %}<p class="empty-note">Nothing is running low.</p>{% endif %}</section>
+</div>
+
+<div class="cols">
+  <section class="card-box"><h2>Best sellers</h2>{% if top_products %}<ul class="rows">{% for p in top_products %}<li><a href="{% url 'dashboard:product_edit' p.pk %}"><span><b>{{ p.name }}</b></span><span class="rows__r">{{ p.sold }} sold</span></a></li>{% endfor %}</ul>{% else %}<p class="empty-note">Best sellers appear after your first orders.</p>{% endif %}</section>
+  <section class="card-box"><h2>New enquiries</h2>{% if new_enquiries %}<ul class="rows">{% for e in new_enquiries %}<li><a href="{% url 'dashboard:enquiries' %}"><span><b>{{ e.name }}</b><small>{{ e.message|truncatechars:60 }}</small></span><span class="rows__r"><small>{{ e.created_at|date:"d M" }}</small></span></a></li>{% endfor %}</ul>{% else %}<p class="empty-note">No new enquiries.</p>{% endif %}</section>
+</div>
+{% endblock %}

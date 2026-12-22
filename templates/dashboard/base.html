@@ -1,0 +1,44 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Dashboard{% endblock %} | {{ shop.shop_name }}</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#3a0b17">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"><link rel="stylesheet" href="{% static 'css/spin.css' %}">{% block head %}{% endblock %}</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="d-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h14V10"/></symbol>
+  <symbol id="d-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="d-box" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10"/></symbol>
+  <symbol id="d-cart" viewBox="0 0 24 24"><path d="M3 4h3l2.500 11h10L21 7H7"/><circle cx="9.500" cy="19.500" r="1.400"/><circle cx="17.500" cy="19.500" r="1.400"/></symbol>
+  <symbol id="d-more" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</svg>
+<header class="topbar"><a class="topbar__brand" href="{% url 'dashboard:index' %}">{{ shop.shop_name }}<small>Shopkeeper</small></a><a class="topbar__site" href="{% url 'core:home' %}" target="_blank" rel="noopener">View website</a></header>
+<aside class="side" id="side" data-side><a class="side__brand" href="{% url 'dashboard:index' %}">{{ shop.shop_name }}<small>Shopkeeper</small></a>
+  <button class="side__x" type="button" data-side-close aria-label="Close menu">&times;</button>
+  <a class="side__cta" href="{% url 'dashboard:upload' %}"><svg aria-hidden="true"><use href="#d-plus"/></svg>Upload items</a>
+  <nav aria-label="Dashboard">
+    <a href="{% url 'dashboard:index' %}" {% if section == 'home' %}aria-current="page"{% endif %}>Overview</a>
+    <a href="{% url 'dashboard:product_list' %}" {% if section == 'products' %}aria-current="page"{% endif %}>Products</a>
+    <a href="{% url 'dashboard:order_list' %}" {% if section == 'orders' %}aria-current="page"{% endif %}>Orders{% if nav_open_orders %} <span class="navcount">{{ nav_open_orders }}</span>{% endif %}</a>
+    <a href="{% url 'dashboard:enquiries' %}" {% if section == 'enquiries' %}aria-current="page"{% endif %}>Enquiries{% if nav_new_enquiries %} <span class="navcount">{{ nav_new_enquiries }}</span>{% endif %}</a>
+    <a href="{% url 'dashboard:categories' %}" {% if section == 'categories' %}aria-current="page"{% endif %}>Categories</a>
+    <a href="{% url 'dashboard:sizes' %}" {% if section == 'sizes' %}aria-current="page"{% endif %}>Sizes</a>
+    <a href="{% url 'dashboard:colors' %}" {% if section == 'colors' %}aria-current="page"{% endif %}>Colours</a>
+    <a href="{% url 'dashboard:settings' %}" {% if section == 'settings' %}aria-current="page"{% endif %}>Shop settings</a>
+  </nav>
+  <div class="side__foot"><a href="{% url 'core:home' %}" target="_blank" rel="noopener">View website</a>
+    <form method="post" action="{% url 'dashboard:logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form></div>
+</aside>
+<div class="scrim" data-scrim hidden></div>
+<main class="main" id="main">
+  {% if messages %}<ul class="messages" role="status">{% for m in messages %}<li class="msg {% if m.tags == 'error' %}msg--error{% elif m.tags == 'success' %}msg--success{% endif %}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<nav class="tabbar" aria-label="Quick navigation">
+  <a href="{% url 'dashboard:index' %}" {% if section == 'home' %}aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#d-home"/></svg>Home</a>
+  <a href="{% url 'dashboard:product_list' %}" {% if section == 'products' %}aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#d-box"/></svg>Products</a>
+  <a class="tabbar__add" href="{% url 'dashboard:upload' %}" {% if section == 'upload' %}aria-current="page"{% endif %}><span><svg aria-hidden="true"><use href="#d-plus"/></svg></span>Upload</a>
+  <a href="{% url 'dashboard:order_list' %}" {% if section == 'orders' %}aria-current="page"{% endif %}><svg aria-hidden="true"><use href="#d-cart"/></svg>Orders{% if nav_open_orders %}<i class="tabbar__dot" aria-label="{{ nav_open_orders }} open"></i>{% endif %}</a>
+  <button type="button" data-side-open aria-controls="side" aria-expanded="false"><svg aria-hidden="true"><use href="#d-more"/></svg>More</button>
+</nav>
+<script src="{% static 'js/dash.js' %}" defer></script>
+{% block scripts %}{% endblock %}</body></html>

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load shop_tags static %}
+{% block content %}
+<div class="wrap page-head"><h1>Your cart</h1></div>
+<section class="section" style="padding-top:16px"><div class="wrap">
+{% if lines %}
+{% include "partials/_stepper.html" with step=1 %}
+<div class="two-col cart-cols">
+  <div>
+    {% if free_ship %}<div class="free-ship" role="status">{% if free_ship.reached %}You have free delivery on this order.{% else %}Add <strong>{{ free_ship.remaining|inr }}</strong> more for free delivery.{% endif %}<progress max="100" value="{{ free_ship.percent }}" aria-label="Progress to free delivery"></progress></div>{% endif %}
+    <ul class="cart-lines">{% for line in lines %}{% with img=line.product.primary_image %}
+      <li class="cart-line">
+        <a href="{{ line.product.get_absolute_url }}">{% if img %}<img class="line-thumb" src="{% if img.thumb %}{{ img.thumb.url }}{% else %}{{ img.image.url }}{% endif %}" alt="{{ line.product.name }}" width="72" height="96">{% else %}<span class="line-thumb"></span>{% endif %}</a>
+        <div class="cart-line__main">
+          <a class="cart-line__name" href="{{ line.product.get_absolute_url }}">{{ line.product.name }}</a>
+          <span class="link-quiet">{% if line.size %}Size {{ line.size }}{% endif %}{% if line.size and line.color %} | {% endif %}{% if line.color %}{{ line.color }}{% endif %}</span>
+          <span class="price">{{ line.unit_price|inr }}</span>
+          {% if line.short %}<span class="stock stock--out"><i aria-hidden="true"></i>Only {{ line.product.stock }} in stock. Please lower the quantity.</span>{% endif %}
+          <div class="cart-line__ctl">
+            <form method="post" action="{% url 'cart:update' %}" class="qty qty--cart" data-cart-qty>{% csrf_token %}<input type="hidden" name="key" value="{{ line.key }}">
+              <button type="button" data-step="-1" aria-label="Decrease quantity of {{ line.product.name }}">&minus;</button>
+              <input type="number" name="quantity" value="{{ line.quantity }}" min="0" max="{{ line.product.stock }}" inputmode="numeric" aria-label="Quantity for {{ line.product.name }}">
+              <button type="button" data-step="1" aria-label="Increase quantity of {{ line.product.name }}">+</button>
+              <button class="btn btn--ghost btn--sm qty__update" type="submit">Update</button>
+            </form>
+            <form method="post" action="{% url 'cart:remove' %}">{% csrf_token %}<input type="hidden" name="key" value="{{ line.key }}"><button class="linkbtn" type="submit" aria-label="Remove {{ line.product.name }} from cart">Remove</button></form>
+          </div>
+        </div>
+        <strong class="cart-line__total">{{ line.line_total|inr }}</strong>
+      </li>{% endwith %}{% endfor %}</ul>
+    <p><a class="link-quiet" href="{% url 'catalog:shop' %}">&larr; Continue shopping</a></p>
+  </div>
+  <aside class="panel panel--sticky">
+    <h2>Order summary</h2>
+    <div class="sum"><span>Subtotal</span><span>{{ subtotal|inr }}</span><span>Delivery</span><span>{% if delivery %}{{ delivery|inr }}{% else %}Free{% endif %}</span><span class="total">Total</span><span class="total">{{ total|inr }}</span></div>
+    <p style="margin-top:20px"><a class="btn btn--lg" style="width:100%" href="{% url 'orders:checkout' %}">Checkout</a></p>
+    <ul class="mini-assure"><li>Prices include any discount shown on the product.</li>{% if shop.cod_enabled %}<li>Cash on Delivery available.</li>{% endif %}{% if razorpay_enabled %}<li>Secure online payment by UPI, card or net banking.</li>{% endif %}</ul>
+  </aside>
+</div>
+{% else %}
+<div class="empty-state"><span class="empty-state__arch" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span><h2>Your cart is empty</h2><p>Browse the collections and add something you love.</p><p class="empty-state__actions"><a class="btn" href="{% url 'catalog:shop' %}">Browse the shop</a><a class="btn btn--ghost" href="{% url 'catalog:collections' %}">See collections</a></p></div>
+{% endif %}
+</div></section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/cart.js' %}" defer></script>{% endblock %}

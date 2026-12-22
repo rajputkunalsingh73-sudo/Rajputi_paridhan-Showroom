@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block content %}
+<div class="wrap page-head" style="padding-bottom:0">
+  {% if order.status != 'CANCELLED' %}{% include "partials/_stepper.html" with step=4 %}{% endif %}
+  <div class="order-ok">
+    {% if order.status != 'CANCELLED' %}<div class="order-ok__tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></div>{% endif %}
+    <h1>{% if order.status == 'CANCELLED' %}Order cancelled{% else %}Thank you, {{ order.full_name }}{% endif %}</h1>
+    <p class="lede" style="margin-inline:auto">Order number <strong>{{ order.order_number }}</strong>. Keep it to track your order. <span class="status-pill">{{ order.get_status_display }}</span> <span class="status-pill">{{ order.get_payment_status_display }}</span></p>
+    <p><a class="btn btn--ghost" href="{% url 'orders:track' %}">Track this order</a> <a class="btn" href="{% url 'catalog:shop' %}">Continue shopping</a></p>
+  </div>
+</div>
+<section class="section" style="padding-top:16px"><div class="wrap two-col">
+  <div>
+    {% if order.needs_online_payment %}<p class="msg">Your payment is not complete yet. <a class="btn btn--sm" href="{% url 'payments:pay' order.order_number %}">Pay now</a></p>{% endif %}
+    {% if order.payment_method == 'COD' and order.status != 'CANCELLED' %}<p class="msg">You chose Cash on Delivery. Please keep {{ order.total|inr }} ready when your order arrives.</p>{% endif %}
+    {% include "orders/_summary.html" %}
+    {% if order.can_cancel %}<form method="post" action="{% url 'orders:cancel' order.order_number %}" style="margin-top:20px">{% csrf_token %}<button class="btn btn--ghost btn--sm" type="submit">Cancel this order</button></form>{% endif %}
+  </div>
+  <aside class="panel"><h2>Delivering to</h2><p>{{ order.full_name }}<br>{% for l in order.address_lines %}{{ l }}<br>{% endfor %}{{ order.phone }}</p>
+    <h3>Progress</h3>{% include "orders/_timeline.html" %}</aside>
+</div></section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "dashboard/base.html" %}
+{% load shop_tags %}
+{% block content %}
+<div class="bar"><h1>Order {{ order.order_number }}</h1><span>{{ order.created_at|date:"d M Y, g:i a" }}</span></div>
+<div class="cols">
+  <section>
+    <h2>Items</h2>{% include "orders/_summary.html" %}
+    <h2>Customer</h2><p>{{ order.full_name }}<br>{{ order.phone }} | {{ order.email }}<br>{% for l in order.address_lines %}{{ l }}<br>{% endfor %}{% if order.notes %}<i>Note: {{ order.notes }}</i>{% endif %}</p>
+    <h2>History</h2>{% include "orders/_timeline.html" %}
+  </section>
+  <section>
+    <h2>Status</h2><p><span class="pill pill--{{ order.status|lower }}">{{ order.get_status_display }}</span> <span class="pill">{{ order.get_payment_status_display }}</span> <span class="pill">{{ order.get_payment_method_display }}</span></p>
+    <form method="post" action="{% url 'dashboard:order_update' order.order_number %}" novalidate>{% csrf_token %}
+      {% for field in update_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}<button class="btn">Update order</button></form>
+    {% if order.can_cancel %}<form method="post" action="{% url 'dashboard:order_cancel' order.order_number %}" data-confirm="Cancel this order and return the stock?" style="margin-top:14px">{% csrf_token %}<button class="btn btn--danger">Cancel order</button></form>{% endif %}
+    {% if order.payment_status == 'REFUND_DUE' or order.payment_status == 'PAID' and order.status == 'CANCELLED' %}
+    <h2>Refund</h2>
+    <form method="post" action="{% url 'dashboard:order_refund' order.order_number %}" novalidate>{% csrf_token %}{% for field in refund_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}</div>{% endfor %}<button class="btn">Record refund</button></form>
+    {% endif %}
+    {% for p in order.payments.all %}<h2>Payment</h2><p>{{ p.razorpay_order_id }}<br>Status: {{ p.get_status_display }}{% if p.razorpay_payment_id %}<br>Payment id: {{ p.razorpay_payment_id }}{% endif %}<br>Refund: {{ p.get_refund_status_display }}{% if p.refund_amount %} ({{ p.refund_amount|inr }}){% endif %}</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

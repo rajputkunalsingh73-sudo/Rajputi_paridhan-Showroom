@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load shop_tags static %}
+{% block content %}
+<div class="wrap page-head"><h1>Checkout</h1></div>
+<section class="section" style="padding-top:16px"><div class="wrap">
+{% include "partials/_stepper.html" with step=2 %}
+<div class="two-col cart-cols">
+  <form method="post" novalidate data-checkout-form>{% csrf_token %}
+    {% if form.errors %}<p class="form-error" role="alert">Please fix the highlighted fields below.</p>{% endif %}
+    {{ form.non_field_errors }}
+    <h2>Delivery details</h2>
+    <div class="form-grid">
+      {% include "partials/_field.html" with field=form.full_name %}{% include "partials/_field.html" with field=form.phone %}
+      {% include "partials/_field.html" with field=form.email class="full" %}
+      {% include "partials/_field.html" with field=form.line1 class="full" %}{% include "partials/_field.html" with field=form.line2 class="full" %}
+      {% include "partials/_field.html" with field=form.city %}{% include "partials/_field.html" with field=form.state %}
+      {% include "partials/_field.html" with field=form.pincode %}
+    </div>
+    {% include "partials/_field.html" with field=form.notes %}
+    {% if user.is_authenticated %}{% include "partials/_field.html" with field=form.save_address %}{% endif %}
+    <h2>Payment</h2>
+    {% if no_payment_method %}<p class="msg msg--error">No payment method is available right now. Please contact the shop.</p>{% else %}
+    <fieldset class="pay-choices"><legend class="visually-hidden">Choose how to pay</legend>
+      {% for radio in form.payment_method %}<label class="pay-choice" for="{{ radio.id_for_label }}">{{ radio.tag }}<div>
+        {% if radio.data.value == 'ONLINE' %}<strong>Pay online: UPI, card or net banking</strong><span>Opens Razorpay's secure window after you place the order. Card details never reach our server.</span>
+        {% else %}<strong>Cash on Delivery</strong><span>Pay in cash when your order arrives. Please keep the exact amount ready.</span>{% endif %}
+      </div></label>{% endfor %}
+      {% for e in form.payment_method.errors %}<div class="error field-error">{{ e }}</div>{% endfor %}
+    </fieldset>{% endif %}
+    {% if not user.is_authenticated %}<p class="link-quiet">Have an account? <a href="{% url 'accounts:login' %}?next={% url 'orders:checkout' %}">Sign in</a> to use saved addresses.</p>{% endif %}
+    <button class="btn btn--lg btn--block" type="submit" {% if no_payment_method %}disabled{% endif %}>Place order &middot; {{ total|inr }}</button>
+  </form>
+  <aside class="panel panel--sticky">
+    <h2>Your order</h2>
+    <ul class="mini-lines">{% for line in lines %}{% with img=line.product.primary_image %}<li>{% if img %}<img class="line-thumb line-thumb--sm" src="{% if img.thumb %}{{ img.thumb.url }}{% else %}{{ img.image.url }}{% endif %}" alt="" width="48" height="64">{% endif %}<span>{{ line.product.name }}<small>{{ line.quantity }} &times;{% if line.size %} {{ line.size }}{% endif %}{% if line.color %}, {{ line.color }}{% endif %}</small></span><b>{{ line.line_total|inr }}</b></li>{% endwith %}{% endfor %}</ul>
+    <div class="sum" style="margin-top:14px"><span>Subtotal</span><span>{{ subtotal|inr }}</span><span>Delivery</span><span>{% if delivery %}{{ delivery|inr }}{% else %}Free{% endif %}</span><span class="total">Total</span><span class="total">{{ total|inr }}</span></div>
+    <p><a class="link-quiet" href="{% url 'cart:detail' %}">&larr; Edit cart</a></p>
+  </aside>
+</div>
+</div></section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/checkout.js' %}" defer></script>{% endblock %}

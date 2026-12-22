@@ -1,0 +1,1 @@
+<ol class="timeline">{% for e in order.events.all %}<li>{{ e.label }}{% if e.note %}<small>{{ e.note }}</small>{% endif %}<small>{{ e.created_at|date:"d M Y, g:i a" }}</small></li>{% endfor %}</ol>

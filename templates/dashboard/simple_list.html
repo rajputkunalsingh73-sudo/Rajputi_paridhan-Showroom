@@ -1,0 +1,7 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<h1>{{ title }}s</h1>
+<div class="cols"><section><table><tbody>{% for i in items %}<tr><td>{{ i }}</td><td><a href="{% url edit_url i.pk %}">Edit</a></td><td><form method="post" action="{% url delete_url i.pk %}" class="inline" data-confirm="Delete {{ i|escapejs }}?">{% csrf_token %}<button class="btn btn--sm btn--ghost">Delete</button></form></td></tr>{% empty %}<tr><td>None yet.</td></tr>{% endfor %}</tbody></table></section>
+<section><h2>{% if editing %}Edit{% else %}Add{% endif %} {{ title|lower }}</h2><form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{{ form.non_field_errors }}
+{% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>{% endfor %}<button class="btn">Save</button></form></section></div>
+{% endblock %}

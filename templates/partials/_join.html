@@ -1,0 +1,5 @@
+<div class="join">
+  {% if shop.maps_url and not hide_maps %}<a href="{{ shop.maps_url }}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-pin"/></svg><div><strong lang="hi">Google Maps पर खोलें</strong><span>Open the showroom in Google Maps</span></div></a>{% endif %}
+  {% if shop.whatsapp_group_url %}<a href="{{ shop.whatsapp_group_url }}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-group"/></svg><div><strong lang="hi">WhatsApp ग्रुप से जुड़ें</strong><span>Join our WhatsApp group</span></div></a>{% endif %}
+  {% if shop.instagram_url %}<a href="{{ shop.instagram_url }}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ig"/></svg><div><strong lang="hi">Instagram पर फ़ॉलो करें</strong><span>Follow us on Instagram</span></div></a>{% endif %}
+</div>

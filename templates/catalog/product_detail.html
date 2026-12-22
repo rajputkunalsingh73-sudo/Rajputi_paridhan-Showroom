@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load static shop_tags %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/spin.css' %}">{% if jsonld %}<script type="application/ld+json" nonce="{{ csp_nonce }}">{{ jsonld|safe }}</script>{% endif %}{% endblock %}
+{% block content %}
+<div class="wrap page-head" style="padding-bottom:0"><div class="crumbs"><a href="{% url 'core:home' %}">Home</a> / <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a> / {{ product.name }}</div></div>
+<section class="section" style="padding-top:20px"><div class="wrap pd">
+  <div class="gallery{% if spin_urls %} has-spin{% endif %}" data-gallery>
+    {% if spin_urls %}<div class="gallery__modes" role="group" aria-label="Choose how to view this piece"><button type="button" data-mode="spin" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-360"/></svg>360° view</button><button type="button" data-mode="photos" aria-pressed="false">Photos</button></div>
+    <div class="gallery__spin" data-spin-root></div><p class="gallery__hint" data-spin-hint>Drag or swipe to turn the piece</p>{{ spin_urls|json_script:"spin-frames" }}{% endif %}
+    {% with images=product.images.all %}
+    <div class="gallery__main" data-gallery-main tabindex="0" role="button" aria-label="Open photo full screen to zoom">{% if images %}<img src="{{ images.0.image.url }}" alt="{{ images.0.alt_text|default:product.name }}" width="1400" height="1400" fetchpriority="high">{% else %}<span class="card__noimg">Photo coming soon</span>{% endif %}{% if images %}<span class="gallery__zoomhint" aria-hidden="true">Tap to zoom</span>{% endif %}</div>
+    {% if images|length > 1 %}<div class="gallery__thumbs">{% for im in images %}<button type="button" data-gallery-thumb data-src="{{ im.image.url }}" data-alt="{{ im.alt_text|default:product.name }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="Photo {{ forloop.counter }} of {{ images|length }}"><img src="{% if im.thumb %}{{ im.thumb.url }}{% else %}{{ im.image.url }}{% endif %}" alt="" loading="lazy" width="76" height="96"></button>{% endfor %}</div>{% endif %}
+    {% endwith %}
+  </div>
+  <div class="pd__info">
+    <p class="pd__cat"><a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a>{% if product.category.name_hindi %} <span class="deva" lang="hi">{{ product.category.name_hindi }}</span>{% endif %}</p>
+    <h1>{{ product.name }}</h1>
+    <div class="pd__price price">{{ product.price|inr }}{% if product.discount_percent %}<s>{{ product.original_price|inr }}</s><em>{{ product.discount_percent }}% off</em>{% endif %}</div>
+    <p class="pd__avail"><span class="stock {% if not product.in_stock %}stock--out{% elif product.is_low_stock %}stock--low{% else %}stock--in{% endif %}"><i aria-hidden="true"></i>{{ product.availability_label }}</span><span class="pd__sku">Item code {{ product.sku }}</span></p>
+    {% if product.description %}<p class="pd__desc" style="white-space:pre-line">{{ product.description }}</p>{% endif %}
+    <form id="product-form" method="post" action="{% url 'cart:add' %}" data-product-form data-ajax-cart novalidate>{% csrf_token %}
+      <input type="hidden" name="product_id" value="{{ product.pk }}">
+      {% include "catalog/_options.html" with show_guide=True %}
+      <p class="form-error" data-form-error role="alert" hidden></p>
+      {% if product.in_stock %}
+      <div class="opt"><label for="qty">Quantity</label>
+        <div class="qty"><button type="button" data-qty-minus aria-label="Decrease quantity">&minus;</button><input id="qty" type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" inputmode="numeric"><button type="button" data-qty-plus aria-label="Increase quantity">+</button></div></div>
+      <div class="pd__actions">
+        <button class="btn btn--lg" type="submit" data-add-btn><span class="btn__label">Add to cart</span><svg class="btn__tick" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></button>
+        <button class="btn btn--gold btn--lg" type="submit" name="buy_now" value="1">Buy now</button>
+      </div>
+      {% else %}<p class="msg msg--error">This piece is out of stock. Message us to ask when it will be back.</p>{% endif %}
+    </form>
+    <div class="pd__actions pd__actions--sub">
+      {% wa_product_link product as wa %}{% if wa %}<a class="btn btn--wa btn--lg" data-wa href="{{ wa }}" data-number="{{ shop.whatsapp_number }}" data-name="{{ product.name }}" data-price="{{ product.price|inr }}" data-url="{{ request.scheme }}://{{ request.get_host }}{{ product.get_absolute_url }}" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>Enquire on WhatsApp</a>{% endif %}
+      <button class="btn btn--ghost btn--lg btn--wishlist" type="button" data-wish data-product-id="{{ product.pk }}" data-url="{% url 'accounts:wishlist_toggle' %}" aria-pressed="{% if product.pk in wishlist_ids %}true{% else %}false{% endif %}"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg><span class="wish-label">Save to wishlist</span></button>
+    </div>
+
+    <ul class="delivery" aria-label="Delivery and returns">
+      <li><svg class="ico" aria-hidden="true"><use href="#i-truck"/></svg><div><strong>Delivery</strong><span>{% if shop.free_delivery_above %}Free on orders of {{ shop.free_delivery_above|inr }} and above{% if shop.delivery_charge %}; otherwise {{ shop.delivery_charge|inr }}{% endif %}.{% elif shop.delivery_charge %}{{ shop.delivery_charge|inr }} per order.{% else %}Free delivery.{% endif %} Enter your PIN code at checkout.</span></div></li>
+      {% if shop.cod_enabled or razorpay_enabled %}<li><svg class="ico" aria-hidden="true"><use href="#i-cash"/></svg><div><strong>Payment</strong><span>{% if shop.cod_enabled and razorpay_enabled %}Cash on Delivery, or pay online by UPI, card or net banking.{% elif razorpay_enabled %}Pay online by UPI, card or net banking.{% else %}Cash on Delivery.{% endif %}</span></div></li>{% endif %}
+      <li><svg class="ico" aria-hidden="true"><use href="#i-return"/></svg><div><strong>Returns</strong><span>Read our <a href="{% url 'core:policy' 'returns' %}">returns and refunds policy</a>.</span></div></li>
+      {% if shop.address %}<li><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg><div><strong>See it in person</strong><span>{{ shop.address|truncatechars:90 }}</span></div></li>{% endif %}
+    </ul>
+
+    <div class="details" data-details>
+      <details open><summary>Fabric and work</summary>
+        <dl class="specs__dl">
+          <dt>Fabric</dt><dd>{% if product.fabric_details %}{{ product.fabric_details }}{% else %}<span class="muted">Ask us on WhatsApp</span>{% endif %}</dd>
+          <dt>Embroidery</dt><dd>{% if product.embroidery %}{{ product.embroidery }}{% else %}<span class="muted">Ask us on WhatsApp</span>{% endif %}</dd>
+          <dt>Collection</dt><dd>{{ product.category.name }}</dd>
+          {% for label, value in product.spec_lines %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}
+        </dl>
+      </details>
+      <details><summary>Care instructions</summary>
+        {% if product.care_instructions %}<p>{{ product.care_instructions }}</p>{% else %}<p>General guidance: dry clean embroidered, zari and gota pieces. Wash plain cotton gently in cold water and dry in the shade. Ask us if you are unsure about a particular piece.</p>{% endif %}
+      </details>
+      <details><summary>Availability</summary>
+        <p>{% if product.in_stock %}{{ product.availability_label }} online. Stock in the showroom may differ, so message us to confirm if you plan to visit.{% else %}Out of stock online. Message us to ask when it will be back.{% endif %}</p>
+      </details>
+    </div>
+  </div>
+</div></section>
+
+{% if product.in_stock %}<div class="sticky-buy" aria-label="Quick actions"><span class="price">{{ product.price|inr }}</span><button class="btn btn--sm" type="submit" form="product-form">Add to cart</button>{% wa_product_link product as wa2 %}{% if wa2 %}<a class="btn btn--wa btn--sm" href="{{ wa2 }}" data-wa data-number="{{ shop.whatsapp_number }}" data-name="{{ product.name }}" data-price="{{ product.price|inr }}" data-url="{{ request.scheme }}://{{ request.get_host }}{{ product.get_absolute_url }}" target="_blank" rel="noopener">WhatsApp</a>{% endif %}</div>{% endif %}
+
+{% if similar %}<section class="section section--tint"><div class="wrap"><div class="sec-head"><span class="deva" role="heading" aria-level="2" lang="hi">आपको यह भी पसंद आएगा</span><small>You may also like</small></div><div class="products products--4">{% for product in similar %}{% include "partials/_card.html" %}{% endfor %}</div></div></section>{% endif %}
+
+{# Size guide dialog #}
+<div class="sheet" data-sheet="size-guide" role="dialog" aria-modal="true" aria-labelledby="sg-title" hidden>
+  <div class="sheet__box">
+    <button class="sheet__x" type="button" data-sheet-close aria-label="Close size guide">&times;</button>
+    <h2 id="sg-title">Size guide</h2>
+    <p class="muted">Standard body measurements in inches. This is a general guide, not measurements of this exact piece. Embroidered and made-to-order pieces can differ slightly, so message us on WhatsApp for the exact measurements of any item.</p>
+    <div class="table-scroll"><table class="sg"><thead><tr><th scope="col">Size</th><th scope="col">Bust</th><th scope="col">Waist</th><th scope="col">Hip</th></tr></thead>
+      <tbody>{% for row in size_guide %}<tr><th scope="row">{{ row.0 }}</th><td>{{ row.1 }}</td><td>{{ row.2 }}</td><td>{{ row.3 }}</td></tr>{% endfor %}</tbody></table></div>
+    <h3>How to measure</h3>
+    <ol class="sg-how"><li><b>Bust:</b> around the fullest part of the chest, tape level at the back.</li><li><b>Waist:</b> around the narrowest part, where you would tie a skirt or lehenga.</li><li><b>Hip:</b> around the fullest part of the hips, about 8 inches below the waist.</li></ol>
+    <p>Between two sizes? Choose the larger one. A free size piece fits most sizes with the drawstring or hooks.</p>
+    {% wa_link "Hello! I need help choosing a size." as wa_size %}{% if wa_size %}<p><a class="btn btn--wa" href="{{ wa_size }}" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>Ask us about sizing</a></p>{% endif %}
+  </div>
+</div>
+
+{# Full screen photo viewer with zoom and swipe #}
+<div class="lightbox" data-lightbox role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
+  <button class="lightbox__x" type="button" data-lb-close aria-label="Close photo viewer">&times;</button>
+  <button class="lightbox__nav lightbox__nav--prev" type="button" data-lb-prev aria-label="Previous photo">&lsaquo;</button>
+  <div class="lightbox__stage" data-lb-stage><img data-lb-img alt="" draggable="false"></div>
+  <button class="lightbox__nav lightbox__nav--next" type="button" data-lb-next aria-label="Next photo">&rsaquo;</button>
+  <p class="lightbox__cap" data-lb-cap>Double tap or scroll to zoom. Swipe for the next photo.</p>
+</div>
+{% endblock %}
+{% block scripts %}{% if spin_urls %}<script src="{% static 'js/spin.js' %}" defer></script>{% endif %}<script src="{% static 'js/product.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap page-head"><h1>Track your order</h1></div>
+<section class="section" style="padding-top:16px"><div class="wrap two-col">
+  <form method="post" class="auth" style="margin:0" novalidate>{% csrf_token %}{{ form.non_field_errors }}
+    {% include "partials/_field.html" with field=form.order_number %}{% include "partials/_field.html" with field=form.phone %}
+    <button class="btn" type="submit">Track order</button></form>
+  {% if order %}<aside class="panel"><h2>{{ order.order_number }}</h2><p><span class="status-pill">{{ order.get_status_display }}</span> <span class="status-pill">{{ order.get_payment_status_display }}</span></p>{% if order.tracking_number %}<p>Courier: {{ order.courier }} {{ order.tracking_number }}</p>{% endif %}{% include "orders/_timeline.html" %}</aside>{% endif %}
+</div></section>
+{% endblock %}

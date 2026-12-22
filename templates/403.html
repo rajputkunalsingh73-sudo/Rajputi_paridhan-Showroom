@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap page-head"><h1>For the shopkeeper only</h1></div>
+<section class="section" style="padding-top:12px"><div class="wrap denied">
+  <p class="lede">This page is only for the shop's owner. You are signed in as a customer{% if user.is_authenticated %} ({{ user.email|default:user.username }}){% endif %}.</p>
+  <p><a class="btn" href="{% url 'core:home' %}">Back to the website</a>
+  <form method="post" action="{% url 'accounts:logout' %}" style="display:inline">{% csrf_token %}<button class="btn btn--ghost" type="submit">Sign out and use the shopkeeper login</button></form></p>
+</div></section>
+{% endblock %}

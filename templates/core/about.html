@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="wrap page-head"><h1><span class="deva" lang="hi">{{ shop.display_name }}</span> <small style="display:block;font:500 .9rem var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold-dark);margin-top:8px">About us</small></h1></div>
+<section class="section" style="padding-top:20px"><div class="wrap split">
+  <div>
+    {% if shop.tagline_hindi %}<p class="deva" style="font-size:1.6rem;color:var(--maroon)" lang="hi">{{ shop.tagline_hindi }}</p>{% endif %}
+    {% if shop.about_text %}<div class="prose">{{ shop.about_text }}</div>{% else %}<p class="lede">Our showroom stocks Rajputi poshak, bridal wear, cotton sets and odhni. The owner can tell the shop's own story from Dashboard &gt; Shop settings.</p>{% endif %}
+    {% if shop.owner_name %}<p class="deva" style="font-size:1.4rem;color:var(--maroon)" lang="hi">{{ shop.owner_name }}</p>{% endif %}
+    <p><a class="btn" href="{% url 'catalog:collections' %}">See the collections</a> &nbsp; <a class="btn btn--ghost" href="{% url 'core:home' %}#showroom">Walk through the showroom</a></p>
+  </div>
+  <div class="arch"><div class="arch__in"><img src="{% static 'brand/woman-arch.webp' %}" alt="A bride in a red embroidered Rajputi poshak" loading="lazy" width="508" height="1220"></div></div>
+</div></section>
+<div class="goldband"><p lang="hi">हमारे यहाँ कॉटन सूट, पोशाक, दुल्हन पोशाक, कॉटन जोड़ एवं सभी प्रकार की ओढ़नी उपलब्ध है।</p></div>
+<section class="section section--dark"><div class="wrap"><div class="sec-head"><span class="deva" role="heading" aria-level="2" lang="hi">हमसे जुड़ें</span><small>Find and follow us</small></div>{% include "partials/_join.html" %}</div></section>
+{% endblock %}

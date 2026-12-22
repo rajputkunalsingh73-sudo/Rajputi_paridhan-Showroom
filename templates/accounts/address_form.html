@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap page-head"><h1>Address</h1></div>
+<section class="section" style="padding-top:16px"><div class="wrap auth" style="max-width:640px"><form method="post" novalidate>{% csrf_token %}{{ form.non_field_errors }}
+  <div class="form-grid">{% for field in form %}{% include "partials/_field.html" with field=field %}{% endfor %}</div>
+  <button class="btn" type="submit">Save address</button> <a class="link-quiet" href="{% url 'accounts:addresses' %}" style="margin-left:10px">Cancel</a></form></div></section>
+{% endblock %}

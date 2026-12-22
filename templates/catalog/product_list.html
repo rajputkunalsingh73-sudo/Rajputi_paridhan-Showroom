@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block content %}
+{% url 'catalog:shop' as shop_url %}
+<div class="wrap page-head">
+  <div class="crumbs"><a href="{% url 'core:home' %}">Home</a> / <a href="{{ shop_url }}">Shop</a>{% if category %} / {{ category.name }}{% endif %}</div>
+  <h1>{% if category %}{{ category.name }}{% if category.name_hindi %} <span class="deva h1-hi" lang="hi">{{ category.name_hindi }}</span>{% endif %}{% elif q %}Results for “{{ q }}”{% else %}Shop{% endif %}</h1>
+  {% if category.description %}<p class="lede">{{ category.description }}</p>{% endif %}
+</div>
+
+<nav class="cat-strip" aria-label="Collections"><div class="wrap cat-strip__in">
+  <a href="{{ shop_url }}" {% if not category %}aria-current="page"{% endif %}>All</a>
+  {% for c in categories %}<a href="{{ c.get_absolute_url }}" {% if category and c.pk == category.pk %}aria-current="page"{% endif %}>{{ c.name }}</a>{% endfor %}
+</div></nav>
+
+<section class="section section--shop"><div class="wrap shop-layout">
+  <div class="filters-backdrop" data-filters-close hidden></div>
+  <aside class="filters" id="filters" aria-label="Product filters" data-filters>
+    <form method="get" id="filter-form" data-filter-form>
+      <div class="filters__head"><h2>Filters</h2><button class="filters__x" type="button" data-filters-close aria-label="Close filters">&times;</button></div>
+      <div class="filters__body">
+        <div class="field"><label for="f-q">Search</label><input id="f-q" type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Name, fabric or code"></div>
+        {% if not category or request.resolver_match.url_name == 'shop' %}
+        <div class="field"><label for="f-cat">Collection</label>
+          <select id="f-cat" name="category"><option value="">All collections</option>{% for c in categories %}<option value="{{ c.slug }}" {% if category and c.pk == category.pk %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+        {% endif %}
+        {% if all_colors %}<fieldset class="fgroup"><legend>Colour</legend><div class="fchips">{% for c in all_colors %}<label class="fchip"><input type="checkbox" name="color" value="{{ c.name }}" {% if c.name in sel_colors %}checked{% endif %}><span>{% if c.hex_code %}<i class="swatch" style="background:{{ c.hex_code }}"></i>{% endif %}{{ c.name }}</span></label>{% endfor %}</div></fieldset>{% endif %}
+        {% if all_sizes %}<fieldset class="fgroup"><legend>Size</legend><div class="fchips">{% for s in all_sizes %}<label class="fchip"><input type="checkbox" name="size" value="{{ s.name }}" {% if s.name in sel_sizes %}checked{% endif %}><span>{{ s.name }}</span></label>{% endfor %}</div></fieldset>{% endif %}
+        <fieldset class="fgroup"><legend>Price (₹)</legend>
+          <div class="form-grid"><div class="field"><label class="visually-hidden" for="f-min">Minimum price</label><input id="f-min" type="number" name="min_price" value="{{ min_price }}" min="0" step="1" inputmode="numeric" placeholder="Min"></div>
+          <div class="field"><label class="visually-hidden" for="f-max">Maximum price</label><input id="f-max" type="number" name="max_price" value="{{ max_price }}" min="0" step="1" inputmode="numeric" placeholder="Max"></div></div>
+        </fieldset>
+        <fieldset class="fgroup"><legend>Availability</legend><label class="fcheck"><input type="checkbox" name="availability" value="in_stock" {% if availability == 'in_stock' %}checked{% endif %}> In stock only</label></fieldset>
+      </div>
+      <div class="filters__foot"><button class="btn" type="submit">Show results</button><a class="link-quiet" href="{% if category and request.resolver_match.url_name == 'category' %}{{ category.get_absolute_url }}{% else %}{{ shop_url }}{% endif %}">Clear all</a></div>
+    </form>
+  </aside>
+  <div class="shop-main">
+    <div class="toolbar">
+      <button class="btn btn--ghost btn--sm filters-open" type="button" data-filters-open aria-controls="filters" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-filter"/></svg>Filters{% if filter_count > 0 %} <span class="pill">{{ filter_count }}</span>{% endif %}</button>
+      <p class="toolbar__count" aria-live="polite">{{ page.paginator.count }} piece{{ page.paginator.count|pluralize }}{% if q %} for “{{ q }}”{% endif %}</p>
+      <label class="toolbar__sort"><span>Sort</span>
+        <select name="sort" form="filter-form" data-autosubmit aria-label="Sort products">
+          <option value="new" {% if sort == 'new' %}selected{% endif %}>Newest</option>
+          <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: low to high</option>
+          <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: high to low</option>
+          <option value="name" {% if sort == 'name' %}selected{% endif %}>Name</option>
+        </select></label>
+    </div>
+    {% if chips %}<ul class="chips-active" aria-label="Active filters">{% for label, url in chips %}<li><a href="{{ url }}" aria-label="Remove filter: {{ label }}">{{ label }} <span aria-hidden="true">&times;</span></a></li>{% endfor %}<li><a class="chips-active__clear" href="{% if category and request.resolver_match.url_name == 'category' %}{{ category.get_absolute_url }}{% else %}{{ shop_url }}{% endif %}">Clear all</a></li></ul>{% endif %}
+    {% if page.object_list %}
+    <div class="products products--shop" data-results>{% for product in page.object_list %}{% include "partials/_card.html" %}{% endfor %}</div>
+    <div class="skeletons" data-skeletons hidden aria-hidden="true">{% for n in "123456" %}<div class="sk"><i></i><b></b><b></b></div>{% endfor %}</div>
+    {% if page.paginator.num_pages > 1 %}
+    <nav class="pagination" aria-label="Pages">
+      {% if page.has_previous %}<a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.previous_page_number }}">Previous</a>{% endif %}
+      {% for n in page.paginator.page_range %}{% if n == page.number %}<span class="current" aria-current="page">{{ n }}</span>{% elif n >= page.number|add:'-2' and n <= page.number|add:'2' %}<a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ n }}">{{ n }}</a>{% endif %}{% endfor %}
+      {% if page.has_next %}<a href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.next_page_number }}">Next</a>{% endif %}
+    </nav>{% endif %}
+    {% else %}
+    <div class="empty-state" role="status">
+      <span class="empty-state__arch" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.500-4.500"/></svg></span>
+      <h2>{% if q %}Nothing found for “{{ q }}”{% else %}No pieces match these filters{% endif %}</h2>
+      <p>{% if chips %}Try removing a filter, or{% else %}Try another search, or{% endif %} message us. Many pieces are made to order or kept in the showroom and are not listed online yet.</p>
+      <p class="empty-state__actions">
+        {% if chips %}<a class="btn" href="{% if category and request.resolver_match.url_name == 'category' %}{{ category.get_absolute_url }}{% else %}{{ shop_url }}{% endif %}">Clear all filters</a>{% endif %}
+        {% wa_link "Hello! I could not find what I was looking for on the website. Can you help?" as wa_empty %}{% if wa_empty %}<a class="btn btn--wa" href="{{ wa_empty }}" target="_blank" rel="noopener">Ask us on WhatsApp</a>{% endif %}
+        <a class="btn btn--ghost" href="{% url 'catalog:collections' %}">Browse collections</a>
+      </p>
+    </div>
+    {% endif %}
+  </div>
+</div></section>
+{% endblock %}

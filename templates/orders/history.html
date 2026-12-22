@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block content %}
+<div class="wrap page-head"><h1>Your orders</h1></div>
+<section class="section" style="padding-top:16px"><div class="wrap">
+  {% include "accounts/_subnav.html" with current="orders" %}
+  {% if orders %}<table class="table"><thead><tr><th>Order</th><th>Date</th><th>Status</th><th>Total</th></tr></thead><tbody>
+  {% for o in orders %}<tr><td><a href="{% url 'orders:detail' o.order_number %}">{{ o.order_number }}</a></td><td>{{ o.created_at|date:"d M Y" }}</td><td>{{ o.get_status_display }} | {{ o.get_payment_status_display }}</td><td>{{ o.total|inr }}</td></tr>{% endfor %}
+  </tbody></table>{% else %}<p class="empty">You have not placed an order yet.</p>{% endif %}
+</div></section>
+{% endblock %}

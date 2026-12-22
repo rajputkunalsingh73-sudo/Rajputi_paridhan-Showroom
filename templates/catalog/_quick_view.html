@@ -1,0 +1,22 @@
+{% load shop_tags %}
+{% with img=product.primary_image %}
+<div class="qv">
+  {% if img %}<img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}">{% else %}<div class="card__noimg" style="background:var(--beige)">Photo coming soon</div>{% endif %}
+  <div>
+    <p class="pd__cat">{{ product.category.name }}</p>
+    <h2>{{ product.name }}</h2>
+    <div class="price" style="font-size:1.4rem">{{ product.price|inr }}{% if product.discount_percent %}<s>{{ product.original_price|inr }}</s><em>{{ product.discount_percent }}% off</em>{% endif %}</div>
+    <p class="pd__avail"><span class="stock {% if not product.in_stock %}stock--out{% elif product.is_low_stock %}stock--low{% else %}stock--in{% endif %}"><i aria-hidden="true"></i>{{ product.availability_label }}</span></p>
+    {% if product.fabric_details %}<p class="qv__fabric"><b>Fabric:</b> {{ product.fabric_details }}</p>{% endif %}
+    <p>{{ product.description|truncatewords:36 }}</p>
+    {% if product.in_stock %}
+    <form method="post" action="{% url 'cart:add' %}" data-ajax-cart>{% csrf_token %}
+      <input type="hidden" name="product_id" value="{{ product.pk }}"><input type="hidden" name="quantity" value="1">
+      {% include "catalog/_options.html" %}
+      <button class="btn" type="submit">Add to cart</button>
+    </form>{% endif %}
+    {% wa_product_link product as wa %}{% if wa %}<p style="margin:12px 0 0"><a class="btn btn--wa btn--sm" href="{{ wa }}" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg>Enquire on WhatsApp</a></p>{% endif %}
+    <p style="margin-top:16px"><a href="{{ product.get_absolute_url }}">View full details</a></p>
+  </div>
+</div>
+{% endwith %}

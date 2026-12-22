@@ -1,0 +1,77 @@
+{% extends "dashboard/base.html" %}
+{% load static shop_tags %}
+{% block title %}Upload items{% endblock %}
+{% block content %}
+<div class="bar"><h1>Upload items</h1><a href="{% url 'dashboard:product_list' %}">All products</a></div>
+
+{% if published %}{% with img=published.primary_image %}
+<section class="success" role="status"><div class="success__tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></div>
+  <div class="success__body"><h2>Published</h2><p><b>{{ published.name }}</b> is {% if published.is_published %}live on your website{% else %}saved but hidden from the website{% endif %}.</p>
+    <p class="success__actions">{% if published.is_published %}<a class="btn btn--sm" href="{{ published.get_absolute_url }}" target="_blank" rel="noopener">View on website</a>{% endif %}<a class="btn btn--sm btn--ghost" href="{% url 'dashboard:product_edit' published.pk %}">Edit item</a></p></div>
+  {% if img %}<img src="{% if img.thumb %}{{ img.thumb.url }}{% else %}{{ img.image.url }}{% endif %}" alt="" width="72" height="90">{% endif %}</section>
+{% endwith %}{% endif %}
+
+<p class="lead">Add a piece in three steps. On your phone, tap the photo box to open the camera or gallery. Photos are shrunk automatically before they are sent.</p>
+<ol class="wiz" data-wiz-nav aria-label="Upload steps">
+  <li><button type="button" data-goto="1"><span>1</span>Photos</button></li>
+  <li><button type="button" data-goto="2"><span>2</span>Details</button></li>
+  <li><button type="button" data-goto="3"><span>3</span>360° and publish</button></li>
+</ol>
+<form method="post" enctype="multipart/form-data" novalidate class="uploadform" data-upload-form data-spin-min="{{ spin_min }}" data-spin-max="{{ spin_max }}">{% csrf_token %}
+  {% if form.errors %}<p class="msg msg--error" role="alert">Some details need fixing. Check the highlighted fields below.</p>{% endif %}
+  {{ form.non_field_errors }}
+
+  <section class="step" data-step="1"><h2><span>1</span> Photos</h2>
+    <label class="drop" for="id_new_images"><b>Tap to add photos</b><small>JPG, PNG or WebP. The first photo is the main one. Tap again to add more, up to 12.</small></label>
+    {{ form.new_images }}
+    <p class="info" data-info aria-live="polite"></p>
+    <div class="previews" data-previews="photos"></div>
+    {% for e in form.new_images.errors %}<div class="error">{{ e }}</div>{% endfor %}
+    <p class="error" data-step-error="1" role="alert" hidden></p>
+    <div class="step__nav"><span></span><button class="btn" type="button" data-next>Next: details</button></div>
+  </section>
+
+  <section class="step" data-step="2"><h2><span>2</span> Details</h2>
+    <div class="grid2">
+      {% for field in form %}{% if field.name != 'new_images' and field.name != 'spin_photos' and field.name != 'reverse_spin' and field.name != 'sizes' and field.name != 'colors' and field.name != 'is_featured' and field.name != 'is_published' and field.name != 'description' and field.name != 'fabric_details' and field.name != 'embroidery' and field.name != 'care_instructions' %}
+      <div class="field{% if field.errors %} has-error{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}{% for e in field.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>{% endif %}{% endfor %}
+    </div>
+    <fieldset class="field chipset"><legend>Sizes available</legend>{{ form.sizes }}<div class="help">Leave empty if the piece has no sizes. <a href="{% url 'dashboard:sizes' %}">Add or edit sizes</a></div></fieldset>
+    <fieldset class="field chipset"><legend>Colours</legend>{{ form.colors }}<div class="help">Leave empty if there is only one colour. <a href="{% url 'dashboard:colors' %}">Add or edit colours</a></div></fieldset>
+    <div class="grid2">
+      <div class="field"><label for="{{ form.fabric_details.id_for_label }}">{{ form.fabric_details.label }}</label>{{ form.fabric_details }}</div>
+      <div class="field"><label for="{{ form.embroidery.id_for_label }}">{{ form.embroidery.label }}</label>{{ form.embroidery }}<div class="help">{{ form.embroidery.help_text }}</div></div>
+      <div class="field full"><label for="{{ form.care_instructions.id_for_label }}">{{ form.care_instructions.label }}</label>{{ form.care_instructions }}<div class="help">{{ form.care_instructions.help_text }}</div></div>
+    </div>
+    <div class="field"><label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>{{ form.description }}</div>
+    <div class="checks">{% for field in form %}{% if field.name == 'is_featured' or field.name == 'is_published' %}<label>{{ field }} {{ field.label }}</label>{% endif %}{% endfor %}</div>
+    <p class="error" data-step-error="2" role="alert" hidden></p>
+    <div class="step__nav"><button class="btn btn--ghost" type="button" data-back>Back</button><button class="btn" type="button" data-next>Next: 360° view</button></div>
+  </section>
+
+  <section class="step" data-step="3"><h2><span>3</span> 360° view <em>(optional)</em></h2>
+    <p>Visitors will see this item turn like a spinning display, and they can drag it round. You can skip this and add it later from the product page.</p>
+    <ol class="howto">
+      <li>Put the item on a table in good light. Use a plain wall behind it.</li>
+      <li>Stand still. Turn the item a little each time and take a photo. <b>Take 16 to 36 photos</b> for one full turn ({{ spin_min }} is the minimum).</li>
+      <li>Choose all the photos here. They are put in order by file name, so keep the camera's own numbering.</li>
+    </ol>
+    <label class="drop drop--spin" for="id_spin_photos"><b>Tap to add the 360° photos</b><small>{{ spin_min }} to {{ spin_max }} photos</small></label>
+    {{ form.spin_photos }}
+    <p class="info" data-info aria-live="polite"></p>
+    {% for e in form.spin_photos.errors %}<div class="error">{{ e }}</div>{% endfor %}
+    <div class="spinprev" data-spin-preview hidden></div>
+    <div class="previews previews--small" data-previews="spin"></div>
+    <label class="check">{{ form.reverse_spin }} {{ form.reverse_spin.label }}</label>
+    <div class="review" data-review aria-live="polite"></div>
+    <p class="error" data-step-error="3" role="alert" hidden></p>
+    <div class="step__nav"><button class="btn btn--ghost" type="button" data-back>Back</button><button class="btn btn--lg" type="submit" data-submit>Publish item</button></div>
+    <p class="help">Nothing is saved until you press Publish.</p>
+  </section>
+</form>
+<div class="upoverlay" data-overlay hidden role="status" aria-live="polite"><div><div class="spinner" aria-hidden="true"></div><p>Uploading <span data-count>0</span> photo(s). Please keep this page open.</p><progress class="upprog" data-progress max="100" value="0" aria-label="Upload progress"></progress><p class="upprog__n" data-progress-text>0%</p></div></div>
+
+{% if recent %}<h2>Recently added</h2>
+<div class="recent">{% for p in recent %}{% with img=p.primary_image %}<a href="{% url 'dashboard:product_edit' p.pk %}">{% if img %}<img src="{% if img.thumb %}{{ img.thumb.url }}{% else %}{{ img.image.url }}{% endif %}" alt="" width="72" height="90">{% endif %}<span>{{ p.name }}<small>{{ p.price|inr }}{% if p.spin_count %} &middot; 360°{% endif %}</small></span></a>{% endwith %}{% endfor %}</div>{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/spin.js' %}"></script><script src="{% static 'js/dash-upload.js' %}"></script>{% endblock %}

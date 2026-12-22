@@ -1,0 +1,12 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Shop settings{% endblock %}
+{% block content %}
+<div class="bar"><h1>Shop settings</h1></div>
+<p class="lead">Everything on the public website that is about your shop comes from here. Changes show on the website straight away.</p>
+<form method="post" enctype="multipart/form-data" novalidate class="formcol settings">{% csrf_token %}{{ form.non_field_errors }}
+{% for title, hint, names in groups %}<fieldset class="group"><legend>{{ title }}</legend>{% if hint %}<p class="help">{{ hint }}</p>{% endif %}
+  {% for field in form %}{% if field.name in names %}<div class="field{% if field.errors %} has-error{% endif %}"><label for="{{ field.id_for_label }}">{% if field.field.widget.input_type == 'checkbox' %}{{ field }} {% endif %}{{ field.label }}</label>{% if field.field.widget.input_type != 'checkbox' %}{{ field }}{% endif %}{% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}{% for e in field.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>{% endif %}{% endfor %}
+</fieldset>{% endfor %}
+{% if ungrouped %}<fieldset class="group"><legend>Other</legend>{% for field in ungrouped %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for e in field.errors %}<div class="error">{{ e }}</div>{% endfor %}</div>{% endfor %}</fieldset>{% endif %}
+<div class="savebar"><button class="btn btn--lg">Save settings</button></div></form>
+{% endblock %}

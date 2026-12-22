@@ -1,0 +1,5 @@
+{% load shop_tags %}
+<table class="table"><thead><tr><th>Piece</th><th>Qty</th><th>Total</th></tr></thead><tbody>
+{% for item in order.items.all %}<tr><td>{{ item.name }}<br><span class="link-quiet">{% if item.size %}Size {{ item.size }}{% endif %}{% if item.size and item.color %} | {% endif %}{% if item.color %}{{ item.color }}{% endif %} | SKU {{ item.sku }}</span></td><td>{{ item.quantity }}</td><td>{{ item.line_total|inr }}</td></tr>{% endfor %}
+</tbody></table>
+<div class="sum" style="margin-top:14px;max-width:340px;margin-left:auto"><span>Subtotal</span><span>{{ order.subtotal|inr }}</span><span>Delivery</span><span>{% if order.delivery_charge %}{{ order.delivery_charge|inr }}{% else %}Free{% endif %}</span><span class="total">Total</span><span class="total">{{ order.total|inr }}</span></div>
