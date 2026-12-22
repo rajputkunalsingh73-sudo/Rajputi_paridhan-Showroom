@@ -82,8 +82,19 @@ function boot(stage) {
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(bmp, (film.width - w * s) / 2, (film.height - h * s) / 2, w * s, h * s);
   };
+  // upright phones: the picture starts in the top part and grows to the whole screen as you scroll
+  const phone = window.matchMedia('(max-width: 700px) and (orientation: portrait)');
+  const grow = (p) => {
+    const h = phone.matches ? `${Math.round(60 + 40 * clamp((p - 0.005) / 0.06, 0, 1))}%` : '';
+    if (film.style.height === h) return;
+    film.style.height = h;
+    stage.classList.toggle('is-full', parseInt(h, 10) > 80);
+    const d = Math.min(window.devicePixelRatio || 1, 2);
+    film.height = Math.max(1, Math.round(film.clientHeight * d));
+  };
   const draw = (p) => {
     if (opening) return false;                       // the opening zoom owns the canvas
+    grow(p);
     if (portrait) {                                  // phones: one sharp frame, never two mixed (that looked blurred)
       const F = nearest(Math.round(p * (count - 1)));
       if (F) paint(F, 1);

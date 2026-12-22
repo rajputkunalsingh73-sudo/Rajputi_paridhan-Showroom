@@ -407,3 +407,24 @@ fieldset.opt { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
   .hero#welcome .hero__crest { display: none; }
   .hero#welcome .wordmark, .hero#welcome .hero__actions, .hero#welcome .hero__facts { justify-content: center; }
 }
+
+/* Phones: full-screen showroom once scrolling starts */
+@media (max-width: 700px) and (orientation: portrait) {
+  .stage.is-live.is-full .stage__veil { background: linear-gradient(180deg, transparent 0 55%, rgb(40 5 12 / 70%) 74%, rgb(40 5 12 / 92%)); }
+  .stage.is-live.is-full.is-free .stage__veil { background: none; }
+}
+
+/* Phones: tidy top bar - solid colour, name on two lines so icons never cover it */
+@media (max-width: 700px) {
+  .site-header, body[data-hero] .site-header:not(.is-solid) { background: var(--maroon-deep); border-bottom: 1px solid var(--gold); }
+  .site-header__in { gap: 6px; justify-content: space-between; }
+  .brand { gap: 8px; min-width: 0; }
+  .brand img { height: 38px; }
+  .brand__name { white-space: normal; width: min-content; font-size: 1.05rem; line-height: 1.2; }
+  .tools { flex: none; gap: 0; margin-left: auto; }
+  .tool { width: 38px; }
+  /* About section: show only the round pieces */
+  #brand .arch { display: none; }
+  #brand .pieces { display: grid; grid-template-columns: repeat(2, 132px); gap: 18px; margin-top: 0; }
+  #brand .piece { width: 132px; }
+}
