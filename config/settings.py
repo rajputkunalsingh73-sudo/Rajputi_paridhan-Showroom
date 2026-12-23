@@ -32,7 +32,8 @@ def env_list(name, default=""):
 
 
 ON_VERCEL = any(os.environ.get(k) for k in ("VERCEL", "VERCEL_ENV", "VERCEL_URL", "VERCEL_REGION"))
-DEBUG = env_bool("DJANGO_DEBUG", not ON_VERCEL)  # local run = debug on (plain http); Vercel = off
+ON_RENDER = bool(os.environ.get("RENDER"))
+DEBUG = env_bool("DJANGO_DEBUG", not (ON_VERCEL or ON_RENDER))  # local run = debug on (plain http); Vercel = off
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
 if not SECRET_KEY:
     if DEBUG:
@@ -49,10 +50,14 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
-BEHIND_PROXY = env_bool("DJANGO_BEHIND_PROXY", ON_VERCEL)  # Vercel terminates HTTPS and sets X-Forwarded-Proto
+BEHIND_PROXY = env_bool("DJANGO_BEHIND_PROXY", ON_VERCEL or ON_RENDER)  # Vercel terminates HTTPS and sets X-Forwarded-Proto
 if ON_VERCEL:
     ALLOWED_HOSTS += [".vercel.app"]
     CSRF_TRUSTED_ORIGINS += ["https://*.vercel.app"]
+_render_host = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")  # set by Render itself
+if _render_host:
+    ALLOWED_HOSTS += [_render_host]
+    CSRF_TRUSTED_ORIGINS += [f"https://{_render_host}"]
 
 INSTALLED_APPS = [
     "django.contrib.admin",

@@ -16,7 +16,7 @@ if os.environ.get("VERCEL") and not os.environ.get("DATABASE_URL", "").strip():
 # Shopkeeper login from Vercel's Environment Variables (no password is ever stored in the code).
 _user = os.environ.get("SHOPKEEPER_USERNAME", "").strip()
 _password = os.environ.get("SHOPKEEPER_PASSWORD", "")
-if os.environ.get("VERCEL") and _user and len(_password) >= 10:
+if (os.environ.get("VERCEL") or os.environ.get("RENDER")) and _user and len(_password) >= 10:
     from django.core.management import call_command
     try:
         call_command("migrate", interactive=False, verbosity=0)  # a new database needs its tables first

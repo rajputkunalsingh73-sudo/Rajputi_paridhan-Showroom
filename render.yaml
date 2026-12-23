@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: rajputi-paridhan
+    runtime: python
+    plan: free
+    region: frankfurt   # closest to the Supabase database in Paris
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SHOPKEEPER_USERNAME
+        sync: false
+      - key: SHOPKEEPER_PASSWORD
+        sync: false
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
