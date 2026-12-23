@@ -147,7 +147,9 @@ if not DEBUG:
     _static_backend = ("whitenoise.storage.CompressedStaticFilesStorage" if ON_VERCEL
                        else "whitenoise.storage.CompressedManifestStaticFilesStorage")
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # with a real database, photos live in it (the host's disk is wiped on every restart)
+    "default": {"BACKEND": "core.storage.DatabaseStorage" if _database_url
+                else "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": _static_backend},
 }
 WHITENOISE_USE_FINDERS = ON_VERCEL  # fall back to the source static/ folder if staticfiles/ is missing
