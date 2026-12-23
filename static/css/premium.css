@@ -443,3 +443,10 @@ fieldset.opt { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
   .stage.is-live.is-full .stage__veil { background: linear-gradient(180deg, transparent 0 58%, rgb(40 5 12 / 70%) 76%, rgb(40 5 12 / 92%)); }
   .stage.is-live.is-full.is-free .stage__veil { background: none; }
 }
+
+/* ===================== Phones: full-screen showroom from the start ===================== */
+@media (max-width: 700px) and (orientation: portrait) {
+  .stage.is-live .stage__poster { height: 100%; top: 0; object-fit: cover; }
+  .stage.is-live .stage__veil, .stage.is-live.is-full .stage__veil { background: linear-gradient(180deg, transparent 0 48%, rgb(40 5 12 / 68%) 64%, rgb(40 5 12 / 94%)); }
+  .stage.is-live.is-free .stage__veil { background: none; }
+}

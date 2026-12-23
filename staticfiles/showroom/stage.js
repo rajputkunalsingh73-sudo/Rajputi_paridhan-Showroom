@@ -29,8 +29,7 @@ function boot(stage) {
   }
 
   const portrait = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
-  const wideOnPhone = window.matchMedia('(max-width: 700px)').matches;
-  const firstUrl = portrait && !wideOnPhone ? stage.dataset.m : stage.dataset.d;
+  const firstUrl = portrait ? stage.dataset.m : stage.dataset.d;   // phone frames are 2.4x lighter, so they move smoothly
   const dir = firstUrl.slice(0, firstUrl.lastIndexOf('/') + 1);
   const count = Number(stage.dataset.count) || 180;
   const chapters = caps.map((c) => ({ from: Number(c.dataset.from), to: Number(c.dataset.to) }));
@@ -50,7 +49,7 @@ function boot(stage) {
     total = Math.max(1, stage.offsetHeight - pin.offsetHeight);
   };
   const resize = () => {
-    const d = Math.min(window.devicePixelRatio || 1, 2);   // frames are 720 px tall, so more only slows phones down
+    const d = Math.min(window.devicePixelRatio || 1, portrait ? 1.5 : 2);   // frames are 720 px tall, so more only slows phones down
     const w = Math.max(1, Math.round(film.clientWidth * d)), h = Math.max(1, Math.round(film.clientHeight * d));
     if (film.width !== w || film.height !== h) { film.width = w; film.height = h; drawn = -1; }
     measure(); kick();
@@ -66,7 +65,7 @@ function boot(stage) {
   };
   const ensureWindow = () => {
     const idx = Math.round(target * (count - 1));
-    const [lo, hi] = windowFor(idx, travel, count);
+    const [lo, hi] = portrait ? windowFor(idx, travel, count, 10, 36) : windowFor(idx, travel, count);
     for (let i = lo; i <= hi; i++) decode(i);
     for (const [k, b] of bitmaps) if (k < lo - 3 || k > hi + 3) { if (b.close) b.close(); bitmaps.delete(k); }
   };
@@ -95,28 +94,9 @@ function boot(stage) {
     ctx.drawImage(bmp, (film.width - w) / 2, film.height * (0.36 + 0.14 * k) - h / 2, w, h);
     ctx.globalAlpha = 1;
   };
-  const soft = (x) => { const v = clamp(x, 0, 1); return v * v * (3 - 2 * v); };
-  const drawPhone = (p) => {
-    // grows to full screen as scrolling starts, and opens out again at the end of the walk
-    const k = Math.min(soft(p / 0.12), soft((0.98 - p) / 0.1));
-    stage.classList.toggle('is-full', k > 0.6);
-    const moving = p !== target;                     // blend frames only while moving; rest on one sharp frame
-    const { a, b, t } = blendFrames(p, count);
-    const A = nearest(moving ? a : Math.round(p * (count - 1)));
-    if (!A) return false;
-    paintWide(A, 1, k);
-    const B = moving && bitmaps.get(b);
-    if (B && B !== A && t > 0.03) paintWide(B, 1, k, t);
-    return true;
-  };
   const draw = (p) => {
     if (opening) return false;                       // the opening zoom owns the canvas
-    if (phone.matches) return drawPhone(p);
-    if (portrait) {                                  // phones: one sharp frame, never two mixed (that looked blurred)
-      const F = nearest(Math.round(p * (count - 1)));
-      if (F) paint(F, 1);
-      return !!F;
-    }
+    if (p === target) { const F = nearest(Math.round(p * (count - 1))); if (F) paint(F, 1); return !!F; }   // at rest: one sharp frame
     const { a, b, t } = blendFrames(p, count);
     const A = nearest(a);
     if (!A) return false;
@@ -127,21 +107,25 @@ function boot(stage) {
   };
   const firstPaint = () => { resize(); if (draw(cur)) { ready = true; drawn = cur; stage.classList.add('is-ready'); playOpening(); } };
 
-  // ---- phone opening: close up -> zoom out to all shelves -> gentle zoom in -> settle on the full view ----
+  // ---- phone opening: full screen -> zoom out to every shelf -> zoom back in to full screen ----
   let opening = false;
-  const playOpening = () => {
-    const first = nearest(0);
-    if (!first || !phone.matches || window.scrollY > 10) return;
+  const playOpening = async () => {
+    if (!canBitmap || !phone.matches || window.scrollY > 10) return;
+    let wide;
+    try {
+      const r = await fetch(stage.dataset.d, { credentials: 'same-origin' });
+      if (!r.ok) return;
+      wide = await createImageBitmap(await r.blob());
+    } catch (_) { return; }
+    if (window.scrollY > 10) { wide.close(); return; }
     opening = true;
     const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-    const keys = [[0, 2.2], [1300, 1], [1900, 1], [2700, 1.25], [3400, 1]];   // [milliseconds, zoom]
     const start = performance.now();
     const step = (now) => {
-      const ms = Math.max(0, now - start), i = keys.findIndex((k) => k[0] > ms);
-      const frame = nearest(0);
-      if (i < 0 || !frame || window.scrollY > 10 || free || motionSuppressed) { opening = false; drawn = -1; kick(); return; }
-      const [t0, z0] = keys[i - 1], [t1, z1] = keys[i];
-      paintWide(frame, z0 + (z1 - z0) * ease((ms - t0) / (t1 - t0)));
+      const ms = Math.max(0, now - start);
+      if (ms >= 3600 || window.scrollY > 10 || free || motionSuppressed) { opening = false; drawn = -1; wide.close(); kick(); return; }
+      const k = ms < 1200 ? 1 - ease(ms / 1200) : ms < 2100 ? 0 : ease((ms - 2100) / 1500);   // 1 = full screen, 0 = all shelves
+      paintWide(wide, 1, k);
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
