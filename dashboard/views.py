@@ -11,7 +11,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.http import require_POST
 
 from catalog.models import Category, Color, Product, ProductImage, Size
-from catalog.spin import MAX_FRAMES, MIN_FRAMES, clear_frames, replace_frames
+from catalog.spin import clear_frames
 from core.models import Enquiry, ShopProfile
 from core.utils import ratelimit
 from orders.models import Order
@@ -23,7 +23,7 @@ from payments.services import record_refund
 from django.core.exceptions import ValidationError
 from django import forms as dj_forms
 
-from .forms import CategoryForm, ColorForm, OrderUpdateForm, ProductForm, QuickUploadForm, RefundForm, ShopSettingsForm, SizeForm, SpinForm
+from .forms import CategoryForm, ColorForm, OrderUpdateForm, ProductForm, QuickUploadForm, RefundForm, ShopSettingsForm, SizeForm
 from .permissions import shopkeeper_required
 
 
@@ -132,8 +132,7 @@ def product_edit(request, pk=None):
         added = _save_images(request, saved, form.cleaned_data.get("new_images", []))
         messages.success(request, f"Product saved{f' with {added} new photo(s)' if added else ''}.")
         return redirect("dashboard:product_edit", pk=saved.pk)
-    spin_urls = [f.image.url for f in product.spin_frames.all()] if product else []
-    return render(request, "dashboard/product_form.html", {"form": form, "product": product, "section": "products", "spin_urls": spin_urls, "spin_min": MIN_FRAMES, "spin_max": MAX_FRAMES})
+    return render(request, "dashboard/product_form.html", {"form": form, "product": product, "section": "products"})
 
 
 @shopkeeper_required
@@ -142,13 +141,10 @@ def product_delete(request, pk):
     product = get_object_or_404(Product, pk=pk)
     for image in list(product.images.all()):
         image.delete()
-    if product.order_items.exists():
-        product.is_published = False
-        product.save(update_fields=["is_published"])
-        messages.info(request, "This product appears in past orders, so it was unpublished instead of deleted.")
-    else:
-        product.delete()
-        messages.success(request, "Product deleted.")
+    clear_frames(product)
+    name = product.name
+    product.delete()
+    messages.success(request, f"“{name}” was deleted from the website.")
     return redirect("dashboard:product_list")
 
 
@@ -380,7 +376,7 @@ def settings_view(request):
     return render(request, "dashboard/settings.html", {"form": form, "section": "settings", "groups": groups, "ungrouped": [f for f in form if f.name not in used]})
 
 
-# ---------- the simple upload page and 360° views ----------
+# ---------- the simple upload page ----------
 @shopkeeper_required
 def upload_items(request):
     form = QuickUploadForm(request.POST or None, request.FILES or None)
@@ -388,10 +384,7 @@ def upload_items(request):
         with transaction.atomic():
             product = form.save()
             added = _save_images(request, product, form.cleaned_data.get("new_images", []))
-            if form.processed_spin:
-                replace_frames(product, form.processed_spin)
-        extra = f" and a 360° view of {product.spin_count} photos" if product.spin_count else ""
-        messages.success(request, f"“{product.name}” was added with {added} photo(s){extra}. You can add the next item below.")
+        messages.success(request, f"“{product.name}” was added with {added} photo(s). You can add the next item below.")
         request.session["just_published"] = product.pk
         return redirect("dashboard:upload")
     recent = Product.objects.select_related("category").prefetch_related("images").order_by("-created_at")[:6]
@@ -400,23 +393,4 @@ def upload_items(request):
         published = Product.objects.filter(pk=request.session.pop("just_published")).select_related("category").prefetch_related("images").first()
         if published:
             list(messages.get_messages(request))  # the success panel replaces the plain message
-    return render(request, "dashboard/upload.html", {"form": form, "recent": recent, "published": published, "section": "upload", "spin_min": MIN_FRAMES, "spin_max": MAX_FRAMES})
-
-
-@shopkeeper_required
-@require_POST
-def product_spin(request, pk, action):
-    product = get_object_or_404(Product, pk=pk)
-    if action == "delete":
-        clear_frames(product)
-        messages.info(request, "The 360° view was removed.")
-    elif action == "replace":
-        form = SpinForm(request.POST, request.FILES)
-        if form.is_valid():
-            replace_frames(product, form.processed)
-            messages.success(request, f"360° view saved with {product.spin_count} photos.")
-        else:
-            for errors in form.errors.values():
-                for error in errors:
-                    messages.error(request, error)
-    return redirect("dashboard:product_edit", pk=product.pk)
+    return render(request, "dashboard/upload.html", {"form": form, "recent": recent, "published": published, "section": "upload"})

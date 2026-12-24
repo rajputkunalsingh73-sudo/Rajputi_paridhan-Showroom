@@ -7,22 +7,10 @@
   <button class="btn" type="submit">Save product</button>
 </form>
 {% if product %}
-<h2>360° view</h2>
-{% if product.spin_count %}
-<div class="spinadmin"><div class="spinprev" data-spin-current></div>
-<div><p>{{ product.spin_count }} photos. This is what visitors see on the product page.</p>
-<form method="post" action="{% url 'dashboard:product_spin' product.pk 'delete' %}" data-confirm="Remove the 360° view?">{% csrf_token %}<button class="btn btn--danger btn--sm">Remove 360° view</button></form></div></div>
-{{ spin_urls|json_script:"spin-frames" }}{% endif %}
-<form method="post" enctype="multipart/form-data" action="{% url 'dashboard:product_spin' product.pk 'replace' %}" class="formcol">{% csrf_token %}
-  <div class="field"><label for="spin_photos">{% if product.spin_count %}Replace the 360° photos{% else %}Add a 360° view{% endif %}</label><input type="file" id="spin_photos" name="spin_photos" multiple accept="image/jpeg,image/png,image/webp" required><div class="help">{{ spin_min }} to {{ spin_max }} photos taken while turning the item a little each time (16 to 36 is best). They are put in order by file name.</div></div>
-  <label><input type="checkbox" name="reverse_spin"> Turn the other way</label>
-  <p><button class="btn btn--sm">Save 360° view</button></p>
-</form>
 <h2>Photographs</h2>
 <div class="photos">{% for im in product.images.all %}<figure><img src="{{ im.image.url }}" alt="" width="140" height="180"><figcaption>{% if im.is_primary %}<b>Main photo</b>{% else %}
   <form method="post" action="{% url 'dashboard:image_action' im.pk 'primary' %}" class="inline">{% csrf_token %}<button class="btn btn--sm btn--ghost">Make main</button></form>{% endif %}
   <form method="post" action="{% url 'dashboard:image_action' im.pk 'delete' %}" class="inline">{% csrf_token %}<button class="btn btn--sm btn--ghost">Remove</button></form></figcaption></figure>{% empty %}<p>No photographs yet. Use “Add photographs” above.</p>{% endfor %}</div>
-<form method="post" action="{% url 'dashboard:product_delete' product.pk %}" data-confirm="Delete this product? Products in past orders are unpublished instead.">{% csrf_token %}<button class="btn btn--danger">Delete product</button></form>
+<form method="post" action="{% url 'dashboard:product_delete' product.pk %}" data-confirm="Delete this product permanently? This cannot be undone.">{% csrf_token %}<button class="btn btn--danger">Delete product</button></form>
 {% endif %}
 {% endblock %}
-{% block scripts %}{% if spin_urls %}<script src="{% static 'js/spin.js' %}"></script><script src="{% static 'js/dash-spin-current.js' %}"></script>{% endif %}{% endblock %}

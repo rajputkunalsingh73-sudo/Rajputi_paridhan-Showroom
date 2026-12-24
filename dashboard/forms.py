@@ -6,7 +6,6 @@ from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from catalog.models import Category, Color, Product, Size
-from catalog.spin import MAX_FRAMES, MIN_FRAMES, prepare_frames
 from core.models import ShopProfile
 
 
@@ -109,12 +108,10 @@ class RefundForm(forms.Form):
 
 
 class QuickUploadForm(forms.ModelForm):
-    """The simple 'Upload items' page: photos, a few details, and an optional 360° set. Phone friendly."""
+    """The simple 'Upload items' page: photos, a few details. Phone friendly."""
 
     sku = forms.CharField(required=False, max_length=40, label="Item code (optional)", help_text="Leave blank and one is made for you, like RP-261219-K3F7.")
     new_images = MultipleImageField(required=False, label="Photos", help_text="JPG, PNG or WebP.")
-    spin_photos = MultipleImageField(required=False, label="360° photos")
-    reverse_spin = forms.BooleanField(required=False, label="Turn the other way (use this if the item spins backwards)")
 
     class Meta:
         model = Product
@@ -124,7 +121,6 @@ class QuickUploadForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.processed_spin = []
         self.fields["category"].queryset = Category.objects.all()
         self.fields["category"].label_from_instance = lambda category: (
             f"{category.name_hindi} ({category.name})" if category.name_hindi else category.name
@@ -153,31 +149,6 @@ class QuickUploadForm(forms.ModelForm):
             f.seek(0)
         return files
 
-    def clean(self):
-        data = super().clean()
-        try:
-            self.processed_spin = prepare_frames(data.get("spin_photos") or [], reverse=bool(data.get("reverse_spin")))
-        except ValidationError as exc:
-            self.add_error("spin_photos", exc)
-        return data
-
     def save(self, commit=True):
         self.instance.sku = self.cleaned_data["sku"]
         return super().save(commit)
-
-
-class SpinForm(forms.Form):
-    spin_photos = MultipleImageField(required=True, label="360° photos")
-    reverse_spin = forms.BooleanField(required=False, label="Turn the other way")
-
-    def clean(self):
-        data = super().clean()
-        if "spin_photos" in self.errors:
-            return data
-        try:
-            self.processed = prepare_frames(data.get("spin_photos") or [], reverse=bool(data.get("reverse_spin")))
-        except ValidationError as exc:
-            self.add_error("spin_photos", exc)
-        if not data.get("spin_photos"):
-            self.add_error("spin_photos", "Choose the photos for the 360° view.")
-        return data

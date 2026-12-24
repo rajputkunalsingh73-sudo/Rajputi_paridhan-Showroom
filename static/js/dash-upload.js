@@ -73,7 +73,6 @@
     form.addEventListener('reset', () => { files = []; setTimeout(sync, 0); });
   }
   picker(form.querySelector('#id_new_images'), form.querySelector('[data-previews="photos"]'));
-  picker(form.querySelector('#id_spin_photos'), form.querySelector('[data-previews="spin"]'), { spin: true });
 
   // ---- Three-step flow: one step on screen at a time, checked before moving on ----
   const steps = Array.from(form.querySelectorAll('[data-step]'));
@@ -106,20 +105,20 @@
       if (first) { stepError(2, 'Please fix the highlighted fields.'); first.focus(); return false; }
       stepError(2, ''); return true;
     }
-    const n3 = form.querySelector('#id_spin_photos').files.length;
+    const n3 = 0;
     if (n3 && (n3 < MIN_SPIN || n3 > MAX_SPIN)) { const info = form.querySelector('[data-step="3"] [data-info]'); info && info.focus && info.scrollIntoView({ block: 'center' }); return false; }
     return true;
   };
   const review = () => {
     const box = $('[data-review]'); if (!box) return;
     const cat = form.elements.category; const catName = cat && cat.selectedOptions[0] ? cat.selectedOptions[0].textContent : '';
-    const photos = form.querySelector('#id_new_images').files.length, spin = form.querySelector('#id_spin_photos').files.length;
+    const photos = form.querySelector('#id_new_images').files.length;
     const live = form.elements.is_published && form.elements.is_published.checked;
     const price = Number(val('price')) ? '₹' + Number(val('price')).toLocaleString('en-IN') : '';
     box.innerHTML = '';
     const h = document.createElement('h3'); h.textContent = 'Check before publishing'; box.appendChild(h);
     const dl = document.createElement('dl');
-    [['Name', val('name')], ['Category', catName], ['Price', price], ['In stock', val('stock')], ['Photos', String(photos)], ['360° view', spin ? spin + ' photos' : 'None'], ['On the website', live ? 'Visible right away' : 'Hidden until you publish it']].forEach(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v || '-'; dl.append(dt, dd); });
+    [['Name', val('name')], ['Category', catName], ['Price', price], ['In stock', val('stock')], ['Photos', String(photos)], ['On the website', live ? 'Visible right away' : 'Hidden until you publish it']].forEach(([k, v]) => { const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v || '-'; dl.append(dt, dd); });
     box.appendChild(dl);
   };
   const go = (n) => {
@@ -142,7 +141,7 @@
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     for (let n = 1; n <= 3; n++) if (!validate(n)) { go(n); return; }
-    const total = (form.querySelector('#id_new_images').files.length || 0) + form.querySelector('#id_spin_photos').files.length;
+    const total = form.querySelector('#id_new_images').files.length || 0;
     if (overlay) { overlay.hidden = false; overlay.querySelector('[data-count]').textContent = String(total); }
     if (submit) submit.disabled = true;
     const bar = overlay && overlay.querySelector('[data-progress]'), txt = overlay && overlay.querySelector('[data-progress-text]');

@@ -147,7 +147,7 @@ def product_detail(request, slug):
     }
     return render(request, "catalog/product_detail.html", {
         "product": product, "similar": similar, "size_guide": SIZE_GUIDE,
-        "spin_urls": [f.image.url for f in product.spin_frames.all()] if product.has_spin else [],
+        "spin_urls": [],
         "jsonld": json.dumps(data).replace("</", "<\\/"),
         "meta_title": product.name,
         "meta_description": (product.description or f"{product.name} - {product.category.name}")[:155],

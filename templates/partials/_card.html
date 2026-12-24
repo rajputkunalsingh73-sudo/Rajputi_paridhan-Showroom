@@ -4,7 +4,6 @@
   <a class="card__img" href="{{ product.get_absolute_url }}" aria-label="{{ product.name }}">
     {% if img %}<img src="{% if img.thumb %}{{ img.thumb.url }}{% else %}{{ img.image.url }}{% endif %}" alt="{{ img.alt_text|default:product.name }}" loading="lazy" decoding="async" width="480" height="640" sizes="(max-width: 700px) 46vw, (max-width: 1100px) 30vw, 280px">{% else %}<span class="card__noimg">Photo coming soon</span>{% endif %}
     {% with alt=product.secondary_image %}{% if alt %}<img class="card__alt" src="{% if alt.thumb %}{{ alt.thumb.url }}{% else %}{{ alt.image.url }}{% endif %}" alt="" loading="lazy" decoding="async" width="480" height="640" aria-hidden="true">{% endif %}{% endwith %}
-    {% if product.has_spin %}<span class="badge360" title="Has a 360° view">360°</span>{% endif %}
     {% if not product.in_stock %}<span class="badge badge--out">Out of stock</span>{% elif product.discount_percent %}<span class="badge">{{ product.discount_percent }}% off</span>{% endif %}
   </a>
   <button class="card__wish{% if product.pk in wishlist_ids %} is-on{% endif %}" type="button" data-wish data-product-id="{{ product.pk }}" data-url="{% url 'accounts:wishlist_toggle' %}" aria-pressed="{% if product.pk in wishlist_ids %}true{% else %}false{% endif %}" aria-label="Add {{ product.name }} to wishlist"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>
