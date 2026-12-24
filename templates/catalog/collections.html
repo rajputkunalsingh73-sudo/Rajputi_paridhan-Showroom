@@ -3,8 +3,8 @@
 <div class="wrap page-head"><h1><span class="deva" lang="hi">हमारा संग्रह</span> <small class="page-head__sub">Collections</small></h1></div>
 <section class="section" style="padding-top:24px"><div class="wrap">
   {% if categories %}<div class="cc-grid cc-grid--all">{% for c in categories %}{% with cover=c.cover %}
-    <a class="cc" href="{{ c.get_absolute_url }}" data-reveal style="--i:{{ forloop.counter0 }}">
-      <span class="cc__arch">{% if cover %}<img src="{{ cover.url }}" alt="" loading="lazy" width="480" height="640">{% else %}<b aria-hidden="true">{{ c.name_hindi|default:c.name|slice:":1" }}</b>{% endif %}</span>
+    <a class="cc{% if not cover %} cc--plain{% endif %}" href="{{ c.get_absolute_url }}" data-reveal style="--i:{{ forloop.counter0 }}">
+      {% if cover %}<span class="cc__arch"><img src="{{ cover.url }}" alt="" loading="lazy" width="480" height="640"></span>{% endif %}
       <span class="cc__text">{% if c.name_hindi %}<span class="cc__hi deva" lang="hi">{{ c.name_hindi }}</span>{% endif %}<span class="cc__en">{{ c.name }}</span>{% if c.description %}<span class="cc__blurb">{{ c.description|truncatechars:70 }}</span>{% endif %}</span>
     </a>{% endwith %}{% endfor %}</div>
   {% else %}<p class="empty">Collections will appear here once they are added.</p>{% endif %}

@@ -450,3 +450,10 @@ fieldset.opt { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
   .stage.is-live .stage__veil, .stage.is-live.is-full .stage__veil { background: linear-gradient(180deg, transparent 0 48%, rgb(40 5 12 / 68%) 64%, rgb(40 5 12 / 94%)); }
   .stage.is-live.is-free .stage__veil { background: none; }
 }
+
+/* Categories that have no photo yet: a simple ruled index instead of placeholder tiles */
+.cc-grid .cc.cc--plain { grid-column: 1 / -1; display: block; padding: 16px 2px; border-bottom: 1px solid var(--line); text-align: left; }
+.cc--plain .cc__text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; text-align: left; margin: 0; }
+.cc--plain .cc__blurb { flex-basis: 100%; }
+.cc--plain:hover .cc__en, .cc--plain:focus-visible .cc__en { text-decoration: underline; }
+.cc-grid .cc.cc--plain { width: 100%; max-width: none; margin: 0; justify-self: stretch; transform-origin: left; }

@@ -91,8 +91,8 @@
     <div class="sec-head"><span class="deva" id="cc-title" role="heading" aria-level="2" lang="hi">हमारा संग्रह</span><small>Shop by collection</small></div>
     <div class="cc-grid">
       {% for card in collection_cards %}
-      <a class="cc" href="{{ card.category.get_absolute_url }}" data-reveal style="--i:{{ forloop.counter0 }}">
-        <span class="cc__arch">{% if card.cover %}<img src="{{ card.cover.url }}" alt="" loading="lazy" width="480" height="640">{% else %}<b aria-hidden="true">{{ card.hindi|slice:":1" }}</b>{% endif %}</span>
+      <a class="cc{% if not card.cover %} cc--plain{% endif %}" href="{{ card.category.get_absolute_url }}" data-reveal style="--i:{{ forloop.counter0 }}">
+        {% if card.cover %}<span class="cc__arch"><img src="{{ card.cover.url }}" alt="" loading="lazy" width="480" height="640"></span>{% endif %}
         <span class="cc__text"><span class="cc__hi deva" lang="hi">{{ card.hindi }}</span><span class="cc__en">{{ card.label }}</span><span class="cc__blurb">{{ card.blurb }}</span><span class="cc__meta">{% if card.count %}{{ card.count }} piece{{ card.count|pluralize }}{% else %}Coming soon{% endif %}</span></span>
       </a>
       {% endfor %}
